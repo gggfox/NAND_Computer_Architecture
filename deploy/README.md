@@ -10,6 +10,19 @@ SPA entry at `dist/client/_shell.html` (there is no `index.html`).
 3. Do not rewrite `sw.js` or `manifest.webmanifest`. They must be served as real files.
 4. Serve `sw.js` with `Cache-Control: no-cache` so browsers pick up new service workers.
 
+## Security headers
+
+Each example sends these headers: `Content-Security-Policy`, `Strict-Transport-Security`,
+`X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. The CSP has
+`frame-ancestors 'none'`, so no other site can frame the app.
+
+Only `nginx.conf` sends the full CSP with `script-src`. The inline scripts in `_shell.html` change
+with each build, so `pnpm build` writes their hashes to `dist/nginx-csp.conf`. The Dockerfile
+copies that file next to `nginx.conf`. The Apache and Vercel examples cannot read the hashes, so
+their CSP has only `frame-ancestors`, `object-src` and `base-uri`.
+
+`deploy/check/check-configs.sh` fails when a header is missing from a response.
+
 ## Examples
 
 | File          | Host                      | Notes                                                                                         |

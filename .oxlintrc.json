@@ -270,16 +270,36 @@
       }
     },
     {
-      // `a` and `b` are the NAND input pin names in the netlist format (Task 11 interface).
-      "files": ["**/features/simulation/**"],
-      "rules": {
-        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b"] }]
-      }
-    },
-    {
-      "files": ["**/features/simulation/**"],
+      "files": ["**/src/**"],
+      "excludeFiles": ["**/src/shared/ui/**", "**/src/shared/zod.ts", "**/features/simulation/**"],
       "rules": {
         "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "zod",
+                "message": "Import z from ~/shared/zod: it turns on jitless, so the CSP sees no eval (deploy/nginx.conf)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "react-aria-components",
+                  "react-aria-components/*",
+                  "react-aria",
+                  "react-aria/*"
+                ],
+                "message": "Only src/shared/ui may import React Aria (ADR 26)."
+              },
+              {
+                "group": ["zod/*"],
+                "message": "Import z from ~/shared/zod: it turns on jitless, so the CSP sees no eval (deploy/nginx.conf)."
+              }
+            ]
+          }
+        ],
+        "local/no-restricted-dynamic-import": [
           "error",
           {
             "patterns": [
@@ -293,8 +313,50 @@
                 "message": "Only src/shared/ui may import React Aria (ADR 26)."
               },
               {
+                "group": ["zod", "zod/*"],
+                "message": "Import z from ~/shared/zod: it turns on jitless, so the CSP sees no eval (deploy/nginx.conf)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // `a` and `b` are the NAND input pin names in the netlist format (Task 11 interface).
+      "files": ["**/features/simulation/**"],
+      "rules": {
+        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b"] }]
+      }
+    },
+    {
+      "files": ["**/features/simulation/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "zod",
+                "message": "Import z from ~/shared/zod: it turns on jitless, so the CSP sees no eval (deploy/nginx.conf)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "react-aria-components",
+                  "react-aria-components/*",
+                  "react-aria",
+                  "react-aria/*"
+                ],
+                "message": "Only src/shared/ui may import React Aria (ADR 26)."
+              },
+              {
                 "group": ["react", "react/*", "react-dom", "react-dom/*", "@tanstack/*"],
                 "message": "simulation is pure TS: no React, DOM or TanStack (ADR 23)."
+              },
+              {
+                "group": ["zod/*"],
+                "message": "Import z from ~/shared/zod: it turns on jitless, so the CSP sees no eval (deploy/nginx.conf)."
               }
             ]
           }
@@ -315,6 +377,10 @@
               {
                 "group": ["react", "react/*", "react-dom", "react-dom/*", "@tanstack/*"],
                 "message": "simulation is pure TS: no React, DOM or TanStack (ADR 23)."
+              },
+              {
+                "group": ["zod", "zod/*"],
+                "message": "Import z from ~/shared/zod: it turns on jitless, so the CSP sees no eval (deploy/nginx.conf)."
               }
             ]
           }

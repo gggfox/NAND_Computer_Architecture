@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 
 export const ProjectIdSchema = z.uuid().brand<"ProjectId">();
 export type ProjectId = z.infer<typeof ProjectIdSchema>;
