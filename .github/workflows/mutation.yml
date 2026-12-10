@@ -1,0 +1,58 @@
+name: Mutation tests
+
+# Stryker changes the simulation engine code one small step at a time and runs the unit tests.
+# A change that no test notices is a surviving mutant: a gap in the tests.
+# It runs once a week and by hand, never on a pull request, so the PR checks do not change.
+# The run takes about 1 minute. The timeout below is the time budget.
+# The run fails when the score is below `thresholds.break` in stryker.config.mjs.
+on:
+  schedule:
+    # 07:00 UTC on Monday.
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: mutation
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Mutation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm i18n
+      - name: Run Stryker
+        run: |
+          set -o pipefail
+          pnpm test:mutation 2>&1 | tee mutation.log
+      - name: Put the score in the run summary
+        if: always()
+        run: |
+          {
+            echo '## Mutation score'
+            echo '```'
+            sed 's/\x1b\[[0-9;]*m//g' mutation.log | awk '/% Mutation score/{f=1} f' | head -20
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation
+          if-no-files-found: ignore
+          retention-days: 30

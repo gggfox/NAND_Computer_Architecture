@@ -20,3 +20,7 @@ e2e/**/*-win32.png
 
 # Generated promo video clips, stills and renders (see tooling/promo/README.md).
 tooling/promo/out/
+
+# Stryker mutation tests
+.stryker-tmp
+reports
