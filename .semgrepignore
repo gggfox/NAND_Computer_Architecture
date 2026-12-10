@@ -1,0 +1,8 @@
+:include .gitignore
+
+# Generated: changes come from their generators.
+src/routeTree.gen.ts
+
+# Not shipped. Tests build fake input on purpose.
+e2e/
+docs/
