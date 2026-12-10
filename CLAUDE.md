@@ -8,6 +8,10 @@ Issues are tracked in GitHub Issues via the `gh` CLI. See `docs/agents/issue-tra
 
 Default canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
+### Product and design docs
+
+`PRODUCT.md` states users, goals and non-goals. `DESIGN.md` states the design tokens, themes and stylelint rules. A test keeps the `DESIGN.md` colour table equal to `src/features/theming/domain/themes.ts`. Read both before UI work.
+
 ### Domain docs
 
 Single-context: one root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
