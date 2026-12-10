@@ -108,6 +108,8 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
+      # Fails the build job when a gzipped bundle passes the limit in .size-limit.json.
+      - run: pnpm size
 
   # One runner per Playwright project: run serially on one 2-vCPU runner they hit the 30 min timeout.
   # Pull requests run one Blink and one WebKit touch project. Pushes to main run all six (ADR 55).
