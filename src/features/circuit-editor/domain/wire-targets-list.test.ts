@@ -6,7 +6,7 @@ import type { Circuit, PinRef } from "~/features/projects";
 import { newInstanceId } from "~/shared/ids";
 
 import type { Scene } from "./geometry";
-import { fastestCpuMs, PERF_TIMEOUT_MS } from "./perf.fixtures";
+import { budgetMs, fastestCpuMs, PERF_TIMEOUT_MS } from "./perf.fixtures";
 import { inputPieces, partOf, savedChip, sceneOf } from "./suggest-builders.fixtures";
 import { bigScene } from "./suggest-wires.fixtures";
 import { wireTargets } from "./wire-targets-list";
@@ -156,7 +156,7 @@ describe("a large circuit", () => {
   it("lists targets within a frame", { timeout: PERF_TIMEOUT_MS }, () => {
     const { scene, clk } = bigScene();
     const from: PinRef = { instanceId: clk.id, pin: 0 };
-    const budget = 16;
+    const budget = budgetMs(16);
     expect(wireTargets(scene, from).length).toBeGreaterThan(0);
     const time = fastestCpuMs(7, () => {
       wireTargets(scene, from);
