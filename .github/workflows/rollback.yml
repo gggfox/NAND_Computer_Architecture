@@ -1,0 +1,77 @@
+name: Roll back
+
+# Manual: puts an older image back on staging or production (ADR 57).
+# There is no rebuild. The workflow tags the existing image :<sha> as :<environment>,
+# pins Dokploy to that immutable reference, and runs the health gate for that SHA.
+# Run it on staging first as a dry run: choose environment "staging".
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Full 40-character commit SHA of the image to run (an image must exist for it)"
+        required: true
+        type: string
+      environment:
+        description: "Where to roll back. Use staging for a dry run."
+        required: true
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/gggfox/nand_computer_architecture
+
+jobs:
+  rollback:
+    name: Roll back ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.environment == 'production' && 'https://nand.gggfox.com' || 'https://staging.nand.gggfox.com' }}
+    permissions:
+      contents: read
+      # Add the :<environment> tag in GHCR.
+      packages: write
+    env:
+      SHA: ${{ inputs.sha }}
+      TARGET: ${{ inputs.environment }}
+    steps:
+      - name: Check the SHA format
+        run: |
+          if ! printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=Bad SHA::The input must be a full 40-character lowercase commit SHA."
+            exit 1
+          fi
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Fails if no image exists for this commit. It never builds one.
+      - name: Check that the image exists
+        run: docker buildx imagetools inspect "$IMAGE:$SHA" > /dev/null
+
+      - name: Tag the image
+        run: docker buildx imagetools create --tag "$IMAGE:$TARGET" "$IMAGE:$SHA"
+
+      # The action pins Dokploy to the immutable image and runs the health gate for this SHA.
+      # The job fails if /version.json does not report the old SHA.
+      - uses: ./.github/actions/dokploy-rollout
+        with:
+          environment: ${{ inputs.environment }}
+          image-ref: ${{ env.IMAGE }}:${{ inputs.sha }}
+          sha: ${{ inputs.sha }}
+          base-url: ${{ inputs.environment == 'production' && 'https://nand.gggfox.com' || 'https://staging.nand.gggfox.com' }}
+          sops-age-key: ${{ secrets.SOPS_AGE_KEY }}

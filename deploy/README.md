@@ -56,6 +56,10 @@ The image is `ghcr.io/gggfox/nand_computer_architecture`. The Dokploy project is
 
 3. Wait until the run passes. Its health gate checks that production serves the staging commit.
 
+### Roll back production
+
+Follow the [rollback runbook](../docs/runbooks/rollback.md). It runs an older image by SHA with one workflow.
+
 ### Edit the deploy secrets
 
 The secrets are in `secrets/staging.env` and `secrets/production.env`, encrypted with sops and age.
