@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Camera } from "../domain/camera";

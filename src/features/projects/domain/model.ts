@@ -11,7 +11,6 @@ import { z } from "~/shared/zod";
 
 import { folderIssues } from "./folder-issues";
 
-/* oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names */
 const PointSchema = z.object({ x: z.number(), y: z.number() }).readonly();
 export type Point = z.infer<typeof PointSchema>;
 

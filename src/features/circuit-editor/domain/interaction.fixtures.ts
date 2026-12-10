@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { assert } from "vitest";
 
 import { createDemoProject } from "~/features/projects";

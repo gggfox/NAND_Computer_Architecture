@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { createProject, expect, test, worldToPage } from "./support";
 
 const MOVES = 10;

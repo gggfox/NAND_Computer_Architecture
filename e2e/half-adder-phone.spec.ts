@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { Page } from "@playwright/test";
 
 import { halfAdderBoard, halfAdderWires, offset, wireByTaps } from "./adder-support";

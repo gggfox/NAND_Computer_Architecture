@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { newChip, pinDef, pinPiece, piece, projectWith } from "~/features/projects";
 import type { BitWidth, Chip, ChipInstance, Circuit, PinDef, PinRef } from "~/features/projects";
 

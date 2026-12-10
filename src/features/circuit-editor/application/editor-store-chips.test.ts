@@ -108,7 +108,6 @@ const addPinC = (store: EditorStore) => {
     chipId: store.getState().chipId,
     pin: pinC,
     instanceId: newInstanceId(),
-    // oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names
     position: { x: 0, y: 160 },
   });
   return pinC.id;
@@ -156,7 +155,6 @@ const placeSavedChip = (store: EditorStore) => {
   const created = newChipId();
   dispatch({ type: "createChip", chipId: created, name: "Y", color: COLOR });
   dispatch({ type: "saveChip", chipId: created });
-  // oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names
   const instance = piece({ type: "custom", chipId: created }, { x: 480, y: 0 });
   dispatch({ type: "placeChip", chipId, instance });
   expect(dispatch({ type: "saveChip", chipId }).ok).toBe(true);
@@ -170,7 +168,6 @@ describe("createEditorStore createChip", () => {
     store.getState().undo();
     store.getState().undo();
     const { chipId, dispatch } = store.getState();
-    // oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names
     dispatch({ type: "placeChip", chipId, instance: piece({ type: "nand" }, { x: 0, y: 0 }) });
     expect(danglingSavedRefs(store)).toEqual([]);
     expect(findChip(store.getState().history.present, created)).toBeDefined();

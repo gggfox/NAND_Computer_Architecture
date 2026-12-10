@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
 

@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { createEditorSession } from "~/features/circuit-editor";
 import type { EditorSession } from "~/features/circuit-editor";
 import { createMemoryProjectRepository } from "~/features/persistence";

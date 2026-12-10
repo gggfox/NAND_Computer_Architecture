@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { readFile } from "node:fs/promises";
 
 import { expect, test as base } from "@playwright/test";

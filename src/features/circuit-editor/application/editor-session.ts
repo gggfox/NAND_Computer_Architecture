@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { ProjectRepository } from "~/features/persistence";
 import type { Point, Project } from "~/features/projects";
 

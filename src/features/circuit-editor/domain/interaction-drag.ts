@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { assertNever } from "~/shared/assert-never";
 
 import { panBy } from "./camera";

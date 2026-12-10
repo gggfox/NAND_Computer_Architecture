@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { PinRef } from "~/features/projects";

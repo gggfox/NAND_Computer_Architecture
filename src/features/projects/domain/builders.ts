@@ -19,7 +19,6 @@ export const DEFAULT_CHIP_COLOR = "#3b82f6";
 
 export const EMPTY_CIRCUIT: Circuit = { pins: [], instances: [], wires: [] };
 
-/* oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names */
 const ORIGIN: Point = { x: 0, y: 0 };
 
 export const pinDef = (name: string, direction: PinDirection, width: BitWidth = 1): PinDef => ({

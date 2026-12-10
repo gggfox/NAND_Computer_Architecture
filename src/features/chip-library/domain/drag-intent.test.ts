@@ -1,4 +1,4 @@
-/* oxlint-disable eslint/id-length, eslint/max-lines-per-function, eslint/max-statements -- `x` and `y` are coordinate names; one describe holds the cases */
+/* oxlint-disable eslint/max-lines-per-function, eslint/max-statements -- one describe holds the cases */
 import { describe, expect, it } from "vitest";
 
 import { LONG_PRESS_MS, MOUSE_THRESHOLD, TOUCH_SLOP, stepIntent } from "./drag-intent";

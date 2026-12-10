@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { Gesture, GestureState, Modifiers, PointerInput, PointerKind } from "./gesture-types";
 import { INITIAL_GESTURES, recognize } from "./gestures";
 

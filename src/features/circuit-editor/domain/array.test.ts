@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { describe, expect, it } from "vitest";
 
 import { ARRAY_LIMITS, arrayDeltas, arraySummary, defaultColumns } from "./array";

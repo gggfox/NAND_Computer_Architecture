@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { assert, describe, expect, it } from "vitest";
 
 import { wire } from "~/features/projects";

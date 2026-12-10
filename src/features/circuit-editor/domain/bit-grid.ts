@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { BitWidth, PinDef, Point } from "~/features/projects";
 
 import type { Rect } from "./chip-layout";

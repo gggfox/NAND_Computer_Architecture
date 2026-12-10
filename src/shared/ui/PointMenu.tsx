@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { useRef } from "react";
 import type { ReactNode } from "react";
 import { Menu, MenuItem, Popover } from "react-aria-components";

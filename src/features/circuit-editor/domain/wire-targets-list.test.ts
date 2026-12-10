@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { describe, expect, it } from "vitest";
 
 import { createDemoProject, EMPTY_CIRCUIT, piece, pinDef, wire } from "~/features/projects";
