@@ -50,8 +50,9 @@ status() {
 failed=0
 
 expect_header() {
-  local host="$1" port="$2" path="$3" line="$4"
-  if curl -s -D - -o /dev/null -H "Host: $host" "http://127.0.0.1:$port$path" | tr -d '\r' | grep -qiF -- "$line"; then
+  local host="$1" port="$2" path="$3" line="$4" headers
+  headers="$(curl -s -D - -o /dev/null -H "Host: $host" "http://127.0.0.1:$port$path" | tr -d '\r')"
+  if grep -qiF -- "$line" <<<"$headers"; then
     echo "ok   $path has $line"
   else
     echo "FAIL $path has no $line" >&2
