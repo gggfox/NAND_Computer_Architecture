@@ -1,25 +1,16 @@
 import { readFileSync } from "node:fs";
 
 import { describe, expect, test } from "vitest";
+import { z } from "zod";
 
 const PLACEHOLDER = /\{[A-Za-z_]\w*\}/gu;
 
+const messageFile = z.record(z.string(), z.string());
+
 type Messages = Readonly<Record<string, string>>;
 
-const load = (locale: string): Messages => {
-  const parsed: unknown = JSON.parse(readFileSync(`messages/${locale}.json`, "utf-8"));
-  if (typeof parsed !== "object" || parsed === null) {
-    throw new TypeError(`messages/${locale}.json is not an object`);
-  }
-  const messages: Record<string, string> = {};
-  for (const [key, value] of Object.entries(parsed)) {
-    if (typeof value !== "string") {
-      throw new TypeError(`messages/${locale}.json: ${key} is not a string`);
-    }
-    messages[key] = value;
-  }
-  return messages;
-};
+const load = (locale: string): Messages =>
+  messageFile.parse(JSON.parse(readFileSync(`messages/${locale}.json`, "utf-8")));
 
 const compareText = (first: string, second: string): number => first.localeCompare(second);
 
