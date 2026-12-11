@@ -64,6 +64,7 @@
     "eslint-plugin-boundaries": "catalog:",
     "eslint-plugin-sonarjs": "catalog:",
     "fake-indexeddb": "catalog:",
+    "fast-check": "catalog:",
     "knip": "catalog:",
     "lefthook": "catalog:",
     "oxfmt": "catalog:",
