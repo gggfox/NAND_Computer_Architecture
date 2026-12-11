@@ -1,6 +1,7 @@
 {
   "name": "nand-computer-architecture",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite dev",

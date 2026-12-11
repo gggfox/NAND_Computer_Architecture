@@ -23,6 +23,10 @@ Stack: TanStack Start, React, TypeScript 7, Vite, Paraglide, Playwright, Vitest.
 
 `CLAUDE.md` lists all commands.
 
+## Licence
+
+This project uses the MIT licence. See [`LICENSE`](LICENSE).
+
 ## Docs
 
 - [`CLAUDE.md`](CLAUDE.md): rules for agents and contributors.
