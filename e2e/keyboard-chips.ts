@@ -36,19 +36,26 @@ export const closeLibrarySheet = async (page: Page): Promise<void> => {
   }
 };
 
+/**
+ * Focus enters the library tree on a row, as it does for a person. React Aria then keeps it
+ * there. A first focus on a row's button would move to the first row.
+ */
+const focusRowOf = (menuButton: Locator): Promise<void> =>
+  menuButton.locator("xpath=ancestor::*[@role='row'][1]").focus();
+
 /** Makes a folder from the library's "New folder", or from a folder's "New folder inside…". */
 export const makeFolderByKeyboard = async (
   page: Page,
   { name, inside }: { readonly name: string; readonly inside?: string },
 ): Promise<void> => {
   const tree = await openLibraryByKeyboard(page);
-  await (inside === undefined
-    ? activate(libraryPanel(page).getByRole("button", { name: "New folder", exact: true }))
-    : chooseEntry(
-        page,
-        tree.getByRole("button", { name: `Actions for ${inside}`, exact: true }),
-        "New folder inside…",
-      ));
+  if (inside === undefined) {
+    await activate(libraryPanel(page).getByRole("button", { name: "New folder", exact: true }));
+  } else {
+    const menuButton = tree.getByRole("button", { name: `Actions for ${inside}`, exact: true });
+    await focusRowOf(menuButton);
+    await chooseEntry(page, menuButton, "New folder inside…");
+  }
   const dialog = page.getByRole("dialog", { name: "New folder" });
   await dialog.getByRole("textbox", { name: "Folder name" }).fill(name);
   await activate(dialog.getByRole("button", { name: "Save" }));
@@ -144,11 +151,9 @@ export const replaceOutputs = async (page: Page): Promise<void> => {
 /** Renames a chip from its row in the library. The keyboard opens the library and its menu. */
 export const renameChipInLibrary = async (page: Page, from: string, to: string): Promise<void> => {
   const tree = await openLibraryByKeyboard(page);
-  await chooseEntry(
-    page,
-    tree.getByRole("button", { name: `Actions for ${from}`, exact: true }),
-    "Rename…",
-  );
+  const menuButton = tree.getByRole("button", { name: `Actions for ${from}`, exact: true });
+  await focusRowOf(menuButton);
+  await chooseEntry(page, menuButton, "Rename…");
   const dialog = page
     .getByRole("dialog")
     .filter({ has: page.getByRole("textbox", { name: "Name" }) });

@@ -12,13 +12,7 @@ import { pressEditorTool } from "./toolbar-support";
  * browser needs (WebKit skips links with Tab).
  */
 
-/**
- * Focuses a control and presses `key` (Enter by default). The app moves focus by itself after
- * some actions (spec 3.6), a few frames later. The helper waits for those moves first, so they
- * cannot take focus away between the `focus()` and the key press.
- */
 export const activate = async (control: Locator, key = "Enter"): Promise<void> => {
-  await settleFocus(control.page());
   await control.focus();
   await control.page().keyboard.press(key);
 };
@@ -49,47 +43,11 @@ export const skipToStructure = async (page: Page): Promise<void> => {
     .toBe("Circuit structure");
 };
 
-const SETTLE_FRAMES = 3;
-const MENU_TRIES = 3;
-const MENU_MS = 1500;
-/** How long to wait for the list to mark its first option as current. */
-const CURRENT_MS = 750;
-
-/** Waits some animation frames, so that a focus move that the app schedules can happen. */
-export const settleFocus = (page: Page): Promise<void> =>
-  page.evaluate(async (frames) => {
-    for (let frame = 0; frame < frames; frame += 1) {
-      const { promise, resolve } = Promise.withResolvers<void>();
-      requestAnimationFrame(() => {
-        resolve();
-      });
-      await promise;
-    }
-  }, SETTLE_FRAMES);
-
 /** Opens a menu button with Enter, then picks an entry with Enter. */
 export const chooseEntry = async (page: Page, button: Locator, entry: string): Promise<void> => {
+  await activate(button);
   const item = page.getByRole("menuitem", { name: entry, exact: true });
-  // A panel that has just opened can take focus a moment after its button is pressed.
-  // Then the menu does not open. Try again, as a user would.
-  for (let attempt = 1; attempt <= MENU_TRIES; attempt += 1) {
-    await activate(button);
-    const isOpen = await item.waitFor({ state: "visible", timeout: MENU_MS }).then(
-      () => true,
-      () => false,
-    );
-    if (isOpen) {
-      break;
-    }
-    if (attempt === MENU_TRIES) {
-      await expect(item).toBeVisible();
-    }
-    // Close only a menu that opened without the entry.
-    // With no menu open, Escape closes the panel around the button (the library sheet on a phone).
-    if ((await page.getByRole("menu").count()) > 0) {
-      await page.keyboard.press("Escape");
-    }
-  }
+  await expect(item).toBeVisible();
   await item.press("Enter");
 };
 
@@ -159,27 +117,11 @@ export const wireByNames = async (page: Page, [from, to]: NamedWire): Promise<vo
   await search.fill(pinLabel(to));
   const option = dialog.getByRole("option", { name: pinLabel(to), exact: true });
   await expect(option).toBeVisible();
-  // The search field keeps focus. The list marks its current option with `data-focused`.
-  // After a search the first option is usually current. If it is not, ArrowDown moves to it.
-  const isCurrent = await expect(option)
-    .toHaveAttribute("data-focused", "true", { timeout: CURRENT_MS })
-    .then(
-      () => true,
-      () => false,
-    );
-  if (!isCurrent) {
-    await search.press("ArrowDown");
-    await expect(option).toHaveAttribute("data-focused", "true");
-  }
+  await expect(option).toHaveAttribute("data-focused", "true");
   await search.press("Enter");
   await expect(dialog.getByText(`Wire ${pinLabel(from)} to ${pinLabel(to)}`)).toBeVisible();
   await activate(dialog.getByRole("button", { name: "Wire", exact: true }));
   await expect(dialog).toBeHidden();
-  // The app gives focus back to the source pin's button. React Aria does it at once.
-  // The app does it again two frames later (`returnFocus`). Wait for both moves.
-  // Then the second move cannot take focus from the next wire's control.
-  await expect(source).toBeFocused();
-  await settleFocus(page);
   await expect(source).toBeFocused();
 };
 

@@ -66,6 +66,12 @@ export function SearchList({
         />
       </div>
       <ListBox
+        // React Aria marks the first option as current only when the first key changes.
+        // It does the same when the item count changes.
+        // A search that keeps both leaves Enter with no current option.
+        // A new list for each query makes the list pick its first option.
+        key={query}
+        {...(query === "" ? {} : { autoFocus: "first" as const })}
         aria-label={label}
         className={styles.list}
         onAction={(key) => {
