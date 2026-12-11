@@ -2,17 +2,17 @@ import { defineConfig, devices } from "@playwright/test";
 
 /*
  * E2E against the production build (ADR 21, 32, 34). The service worker only exists after
- * `pnpm build`, so the offline test needs the preview server, not `vite dev`.
+ * `pnpm build`, so the offline test needs the built app, not `vite dev`.
  */
 const PORT = 4319;
-// Matches `preview.host` in vite.config.ts.
-const BASE_URL = `http://127.0.0.1:${String(PORT)}`;
+const HOST = "127.0.0.1";
+const BASE_URL = `http://${HOST}:${String(PORT)}`;
 // An empty value, "0" and "false" count as not CI.
 const ciValue = process.env["CI"] ?? "";
 const isCI = ciValue !== "" && ciValue !== "0" && ciValue !== "false";
 // CI builds dist/ in one job and sets E2E_PREBUILT in the jobs that download it (ADR 55).
 const isPrebuilt = (process.env["E2E_PREBUILT"] ?? "") !== "";
-const PREVIEW = `pnpm preview --port ${String(PORT)} --strictPort`;
+const PREVIEW = `HOST=${HOST} PORT=${String(PORT)} node scripts/e2e-server.ts`;
 const CI_RETRIES = 2;
 const BUILD_TIMEOUT_MS = 300_000;
 const VISUAL_SPEC = "visual.spec.ts";

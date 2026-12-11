@@ -4,13 +4,16 @@ import { expect, test as base } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { z } from "zod";
 
+import { collectCspViolations } from "./csp-guard";
 import { pressEditorTool } from "./toolbar-support";
 
 /** Every spec runs with reduced motion on, so no assertion races a transition (ADR 10). */
 export const test = base.extend({
   page: async ({ page }, use) => {
+    const violations = await collectCspViolations(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await use(page);
+    expect(violations, "CSP violations").toEqual([]);
   },
 });
 
