@@ -1,4 +1,3 @@
-/* oxlint-disable -- PROTOTYPE, throwaway benchmark: lint rules do not apply */
 import { readFileSync } from "node:fs";
 import os from "node:os";
 // PROTOTYPE for issue #38. THROWAWAY. DO NOT MERGE.
@@ -30,11 +29,10 @@ if (isMainThread && !process.env.NO_WORKER) {
 function checkCopies() {
   const d = `${here}../../src/features/simulation/domain/`;
   const eng = readFileSync(d + "engine.ts", "utf8");
-  const mine = readFileSync(here + "engine.copy.ts", "utf8")
-    .split("\n")
-    .slice(1)
-    .join("\n")
-    .replace('"./prng.copy.ts"', '"./prng"');
+  const mine = readFileSync(here + "engine.copy.ts", "utf8").replace(
+    '"./prng.copy.ts"',
+    '"./prng"',
+  );
   const prng = readFileSync(d + "prng.ts", "utf8") === readFileSync(here + "prng.copy.ts", "utf8");
   if (eng !== mine || !prng) throw new Error("engine copy differs from src");
 }

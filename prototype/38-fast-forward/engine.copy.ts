@@ -1,4 +1,3 @@
-/* oxlint-disable -- PROTOTYPE copy of the real file, first line added */
 import type { Netlist } from "./netlist";
 import { createPrng } from "./prng.copy.ts";
 
