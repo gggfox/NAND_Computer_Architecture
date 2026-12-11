@@ -1,0 +1,5 @@
+# Code owners (ADR 35). The owner reviews changes to CI, secrets and deploy files.
+/.github/ @gggfox
+/.sops.yaml @gggfox
+/secrets/ @gggfox
+/deploy/ @gggfox
