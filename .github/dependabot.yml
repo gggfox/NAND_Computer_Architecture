@@ -1,0 +1,27 @@
+version: 2
+
+# Weekly. Minor and patch updates arrive together as one PR for each ecosystem.
+# A major update arrives alone, because it needs a careful read.
+updates:
+  # The npm ecosystem also covers pnpm: it reads pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Each action is pinned to a full commit SHA with its version in a comment.
+  # Dependabot moves both. The local action is listed, or its pins would never move.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/dokploy-rollout
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

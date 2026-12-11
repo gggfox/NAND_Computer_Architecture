@@ -40,6 +40,8 @@ jobs:
     env:
       SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
+      # The job runs only for a successful CI push run on main, so the commit is trusted, not pull request code.
+      # nosemgrep: yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.workflow_run.head_sha }}

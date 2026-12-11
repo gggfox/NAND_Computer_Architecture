@@ -1,0 +1,91 @@
+name: Security
+
+# Runs on pull requests and once a week. Branch pushes run only as pull_request runs,
+# so one push does not start two runs (ADR 55). The weekly run finds new advisories on an idle main.
+# Job names are stable so the owner can add them as required checks (#106).
+on:
+  pull_request:
+  schedule:
+    # 15:00 UTC on Monday.
+    - cron: "0 15 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The gitleaks CLI is pinned by version and checksum. It scans the whole history,
+  # because a secret is a leak however old the commit. Findings are redacted.
+  gitleaks:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+      - name: No secret in the history
+        run: |
+          if ! "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 .; then
+            echo "::error title=Secret in the history::gitleaks found a secret (value redacted above). Rotate it first, then remove it. A false positive gets a narrow allowlist in .gitleaks.toml."
+            exit 1
+          fi
+
+  # Semgrep Community Edition from an image pinned by digest. Findings fail the job
+  # and show in the log. The upload to the Security tab is a paid feature.
+  semgrep:
+    name: Code scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    container:
+      image: mirror.gcr.io/semgrep/semgrep:1.179.0@sha256:93963d9295a366f59e4850127b1550400ee7b388f04fe144e4a1f6325d96e01b
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Semgrep
+        run: >-
+          semgrep scan
+          --config p/javascript
+          --config p/typescript
+          --config p/react
+          --config p/github-actions
+          --config p/dockerfile
+          --metrics=off
+          --error
+          --text
+
+  # Fails on a high or critical advisory in production dependencies.
+  # Dev dependencies and lower severities show in the weekly Dependabot PRs.
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          # No install runs here, so there is no pnpm store to cache.
+          package-manager-cache: false
+      - run: pnpm audit --prod --audit-level=high

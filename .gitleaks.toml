@@ -1,0 +1,11 @@
+# Secret scan. gitleaks default rules, plus one narrow allowlist.
+# Run it as CI does: gitleaks git --config .gitleaks.toml --redact --no-banner .
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SOPS ciphertext in secrets/*.env (ADR 51). The value must be an ENC[...] block, so a plaintext secret in these files is still caught."
+condition = "AND"
+paths = ['''^secrets/[A-Za-z0-9_.-]+\.env$''']
+regexes = ['''ENC\[AES256_GCM,[^\]]*\]''']
