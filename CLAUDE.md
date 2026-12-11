@@ -42,6 +42,13 @@ Usage limits are tight, so this overrides skill defaults (including subagent-dri
 - Keep each agent's task small (1-3 files). Agents run focused checks (`pnpm vitest run <files>`, one e2e spec) and pipe long output through `tail`; only the last step runs `pnpm check`.
 - At most 2-3 agents at once. Start a fresh session (or `/compact`) per phase instead of one long orchestrator session.
 
+## Pull requests and merging
+
+- Open a ready PR from a branch or worktree. Put `Closes #<n>` in the description. Never push to `main`; a hook blocks it.
+- Agents never merge a PR. The owner merges.
+- `.github/workflows/` changes are owner-only: the PR gets the `owner-merge` label and the owner merges it.
+- Run the `verify` skill (`.claude/skills/verify/SKILL.md`) before you open a PR.
+
 ## Rules
 
 - Features expose only `index.ts`; no cross-feature internals; `simulation` imports no React/DOM; `shared` imports no feature; no cycles ([ADR 23](docs/adr/0023-feature-folders.md)).
