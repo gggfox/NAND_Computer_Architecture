@@ -6,6 +6,7 @@ FROM nginx:1.29-alpine
 ARG GIT_SHA=dev
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY dist/nginx-csp.conf /etc/nginx/conf.d/csp.conf
 COPY dist/client /usr/share/nginx/html
 RUN printf '{"sha":"%s"}\n' "$GIT_SHA" > /usr/share/nginx/html/version.json
 

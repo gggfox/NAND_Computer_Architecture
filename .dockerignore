@@ -1,4 +1,4 @@
-# The image needs only dist/client and deploy/nginx.conf (see Dockerfile).
 *
 !dist/client
+!dist/nginx-csp.conf
 !deploy/nginx.conf

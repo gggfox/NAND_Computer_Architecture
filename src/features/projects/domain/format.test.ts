@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterEach, describe, expect, test } from "vitest";
-import { z } from "zod";
 
 import { overwriteGetLocale } from "~/i18n/paraglide/runtime";
 import { newChipId, newInstanceId } from "~/shared/ids";
+import { z } from "~/shared/zod";
 
 import { createDemoProject } from "./demo";
 import { importErrorMessage } from "./errors";

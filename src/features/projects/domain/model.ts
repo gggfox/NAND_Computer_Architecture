@@ -1,6 +1,3 @@
-/* oxlint-disable typescript/prefer-readonly-parameter-types -- parsed values carry branded ids (mutable object types) and zod's refinement context; none is mutated */
-import { z } from "zod";
-
 import {
   ChipIdSchema,
   FolderIdSchema,
@@ -9,6 +6,8 @@ import {
   ProjectIdSchema,
   WireIdSchema,
 } from "~/shared/ids";
+/* oxlint-disable typescript/prefer-readonly-parameter-types -- parsed values carry branded ids (mutable object types) and zod's refinement context; none is mutated */
+import { z } from "~/shared/zod";
 
 import { folderIssues } from "./folder-issues";
 

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "~/shared/zod";
 
 import { MAX_STEPS_PER_SECOND, MIN_STEPS_PER_SECOND } from "./clock";
 import type { CompileError, NetlistSource } from "./netlist";

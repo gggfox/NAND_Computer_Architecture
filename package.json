@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && node scripts/build-pwa.ts",
+    "build": "vite build && node scripts/build-pwa.ts && node scripts/build-csp.ts",
     "preview": "vite preview",
     "i18n": "paraglide-js compile --project ./project.inlang --silent",
     "css-types": "vite-css-modules \"src/**/*.module.css\" --silent",

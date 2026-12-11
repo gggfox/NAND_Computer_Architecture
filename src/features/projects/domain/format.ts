@@ -1,7 +1,6 @@
-import { z } from "zod";
-
 import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
+import { z } from "~/shared/zod";
 
 import type { ImportError } from "./errors";
 import { defaultChain, migrateToCurrent } from "./migrations";
