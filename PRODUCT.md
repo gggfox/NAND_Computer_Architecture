@@ -13,7 +13,7 @@ The idea follows the Nand2Tetris approach (ADR 1). Every other logic chip is bui
 The repo names these users.
 
 1. **The owner.** The owner wants to build Nand2Tetris-style circuits on a phone, a tablet or a desktop with little friction, and to share the app publicly (ADR 3, editor spec section 1).
-2. **People who build circuits to learn how a computer works.** The landing page shows the path: NAND, logic gates, arithmetic, memory, computer. Who these people are (students, hobbyists, other) is an open question.
+2. **People who build circuits to learn how a computer works.** The landing page shows the path: NAND, logic gates, arithmetic, memory, computer. The owner decided on 2026-12-10 that the main audience is both groups: students in a computer architecture course and hobbyists who build a computer from NAND.
 3. **Users of assistive technology and of touch devices.** The editor must work with touch, mouse, keyboard and screen readers (ADR 3, ADR 52).
 4. **English and Spanish readers** (ADR 17).
 
@@ -50,8 +50,9 @@ Anti-goals from the same spec: a drag or wire animation that stutters on a mid-r
 
 ## Open questions for the owner
 
-1. Who is the main audience: students, self-taught hobbyists, or both? Is there an age or skill level to target?
-2. What does success look like (for example finished computers, returning users)? The repo has no measure.
-3. Will the project accept contributions or keep a licence? The repo has no licence file.
-4. When do share links and cloud sync start? The spec says "later", with no date.
-5. Is the public hosting address fixed? Deploy examples are in `deploy/`, and ADR 51 describes staging and production.
+The owner decided on 2026-12-10: the audience is both students and hobbyists, and the licence is MIT (see `LICENSE`). These questions stay open.
+
+1. What does success look like (for example finished computers, returning users)? The repo has no measure.
+2. When do share links start? The spec says "later", with no date.
+3. When does cloud sync start? The spec says "later", with no date.
+4. Is the public hosting address fixed? Deploy examples are in `deploy/`, and ADR 51 describes staging and production.
