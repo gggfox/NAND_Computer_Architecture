@@ -1,0 +1,73 @@
+name: Perf nightly
+
+# Perf budgets are too noisy for the pull request run (ADR 55), so they run once a night.
+# The unit perf tests also run in `pnpm test`. This job runs them alone, with their timings in the summary.
+on:
+  schedule:
+    # 06:00 UTC every day.
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: perf-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    name: perf
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm i18n
+      - name: Unit perf tests
+        run: |
+          set -o pipefail
+          pnpm vitest run --maxWorkers=2 perf 2>&1 | tee unit-perf.log
+      - name: Build
+        run: pnpm build
+      - name: E2E perf tests
+        env:
+          E2E_PREBUILT: "1"
+        run: |
+          set -o pipefail
+          pnpm e2e:perf 2>&1 | tee e2e-perf.log
+      - name: Report the results
+        if: always()
+        run: |
+          {
+            echo "## Unit perf tests"
+            echo '```'
+            grep -E "✓|✗|×|Tests |Duration" unit-perf.log || true
+            echo '```'
+            echo "## E2E perf tests (@perf lines)"
+            echo '```'
+            grep -E "@perf" e2e-perf.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: perf-report
+          path: |
+            playwright-report/
+            unit-perf.log
+            e2e-perf.log
+          if-no-files-found: ignore
+          retention-days: 7

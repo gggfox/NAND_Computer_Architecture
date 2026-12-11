@@ -13,6 +13,16 @@ const DEFAULT_WARM_UPS = 3;
  */
 export const PERF_TIMEOUT_MS = 120_000;
 
+const CI_BUDGET_FACTOR = 2;
+
+/**
+ * A budget in ms for a test that uses `fastestCpuMs`. Locally it is `localMs`. On CI (the `CI`
+ * variable is set) it is twice as large, because shared GitHub runners are slower than a laptop
+ * and their CPU time varies. The local budget does not change.
+ */
+export const budgetMs = (localMs: number): number =>
+  process.env["CI"] === undefined ? localMs : localMs * CI_BUDGET_FACTOR;
+
 /** CPU time that this thread has used so far, in ms. */
 const threadCpuMs = (): number => {
   const { user, system } = process.threadCpuUsage();
