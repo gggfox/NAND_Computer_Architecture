@@ -9,8 +9,8 @@ import { pressEditorTool } from "./toolbar-support";
 
 /** Every spec runs with reduced motion on, so no assertion races a transition (ADR 10). */
 export const test = base.extend({
-  page: async ({ page }, use) => {
-    const violations = await collectCspViolations(page);
+  page: async ({ page, browserName }, use) => {
+    const violations = await collectCspViolations(page, browserName);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await use(page);
     expect(violations, "CSP violations").toEqual([]);

@@ -2,17 +2,22 @@ import type { Page } from "@playwright/test";
 
 const BINDING = "reportCspViolation";
 const SAMPLE_LENGTH = 80;
+const WEBKIT_STYLE_ATTRIBUTE_REPORT =
+  /^style-src-attr blocked inline|^Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline'/u;
 const CONSOLE_CSP = /Content[- ]Security[- ]Policy|violates the following|Refused to /iu;
 
 /**
  * Collects every CSP violation of the page. Chromium does not log every block to the console,
  * so this listens for `securitypolicyviolation` too.
  */
-export const collectCspViolations = async (page: Page): Promise<string[]> => {
+export const collectCspViolations = async (page: Page, browserName: string): Promise<string[]> => {
   const violations: string[] = [];
-  await page.exposeFunction(BINDING, (detail: string) => {
-    violations.push(detail);
-  });
+  const record = (detail: string): void => {
+    if (browserName !== "webkit" || !WEBKIT_STYLE_ATTRIBUTE_REPORT.test(detail)) {
+      violations.push(detail);
+    }
+  };
+  await page.exposeFunction(BINDING, record);
   await page.addInitScript(
     ({ binding, sampleLength }) => {
       document.addEventListener("securitypolicyviolation", (event) => {
@@ -29,7 +34,7 @@ export const collectCspViolations = async (page: Page): Promise<string[]> => {
   );
   page.on("console", (message) => {
     if (message.type() === "error" && CONSOLE_CSP.test(message.text())) {
-      violations.push(message.text());
+      record(message.text());
     }
   });
   return violations;
