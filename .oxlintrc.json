@@ -271,7 +271,12 @@
     },
     {
       "files": ["**/src/**"],
-      "excludeFiles": ["**/src/shared/ui/**", "**/src/shared/zod.ts", "**/features/simulation/**"],
+      "excludeFiles": [
+        "**/src/shared/ui/**",
+        "**/src/shared/zod.ts",
+        "**/src/i18n/messages-parity.test.ts",
+        "**/features/simulation/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
