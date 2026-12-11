@@ -23,6 +23,8 @@ their CSP has only `frame-ancestors`, `object-src` and `base-uri`.
 
 `deploy/check/check-configs.sh` fails when a header is missing from a response.
 
+The e2e tests serve the build with `scripts/e2e-server.ts`. It reads the headers from `nginx.conf` and the hashes from `dist/nginx-csp.conf`. A CSP violation in any e2e test fails that test.
+
 ## Examples
 
 | File          | Host                      | Notes                                                                                         |

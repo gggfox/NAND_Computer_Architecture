@@ -181,6 +181,11 @@
       "rules": { "react/jsx-props-no-spreading": "off" }
     },
     {
+      // Node's `ServerResponse` and `IncomingMessage` are mutable classes; no parameter can be deeply readonly.
+      "files": ["scripts/e2e-server.ts"],
+      "rules": { "typescript/prefer-readonly-parameter-types": "off" }
+    },
+    {
       // `children: ReactNode` props can never satisfy prefer-readonly-parameter-types; route files are React components too.
       "files": ["**/src/**/ui/**", "**/src/routes/**"],
       "rules": { "typescript/prefer-readonly-parameter-types": "off" }
