@@ -45,9 +45,30 @@ Usage limits are tight, so this overrides skill defaults (including subagent-dri
 ## Pull requests and merging
 
 - Open a ready PR from a branch or worktree. Put `Closes #<n>` in the description. Never push to `main`; a hook blocks it.
-- Agents never merge a PR. The owner merges.
-- `.github/workflows/` changes are owner-only: the PR gets the `owner-merge` label and the owner merges it.
 - Run the `verify` skill (`.claude/skills/verify/SKILL.md`) before you open a PR.
+- Babysit the PR. Fix each red check and each conflict. Read each review comment after each push. Fix each finding or reply with the reason. A red check is never "not from this PR".
+
+### Agent merges
+
+An agent may squash-merge its own PR when all these conditions are true:
+
+1. The checks `check`, `e2e` and `visual` are green. Do not merge while a check runs or fails.
+2. Each review comment has a fix or a reply. This repo has no AI review check.
+3. No changed file is an owner path.
+4. The PR has no `owner-merge` label.
+
+Use a Conventional Commits title for the squash commit (ADR 31). Run `gh pr merge <number> --squash --delete-branch`. Do not use `--admin`. Do not use a merge queue.
+
+These paths are owner paths. `.github/CODEOWNERS` lists the first three rows. A PR that changes one gets the `owner-merge` label. Do not merge it. The owner merges it.
+
+| Change                  | Paths                                                  |
+| ----------------------- | ------------------------------------------------------ |
+| CI, deploy and rollback | `.github/` (workflows, actions, scripts, CODEOWNERS)   |
+| Secrets                 | `.sops.yaml`, `secrets/`                               |
+| Deploy files            | `deploy/`                                              |
+| Agent rules and tooling | `CLAUDE.md`, `.claude/hooks/`, `.claude/settings.json` |
+
+The full agent brief and the loop limits are in `docs/inner-loop.md` of `Garzafox/project-template`.
 
 ## Rules
 
