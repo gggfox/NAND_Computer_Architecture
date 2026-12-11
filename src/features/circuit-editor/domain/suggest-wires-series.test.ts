@@ -1,4 +1,4 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names, `k` a series number */
+/* oxlint-disable eslint/id-length -- `k` is a series number */
 import { describe, expect, it } from "vitest";
 
 import { pinDef, piece } from "~/features/projects";

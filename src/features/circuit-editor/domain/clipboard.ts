@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { ChipInstance, Circuit, PinDef, PinRef, Point } from "~/features/projects";
 import { newInstanceId, newPinId } from "~/shared/ids";
 import type { InstanceId, PinId, WireId } from "~/shared/ids";

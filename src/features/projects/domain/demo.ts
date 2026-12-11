@@ -19,12 +19,10 @@ export const createDemoProject = (name: string): Project => {
   const pinA = pinDef("A", "input");
   const pinB = pinDef("B", "input");
   const pinOut = pinDef("OUT", "output");
-  /* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
   const inputA = pinPiece(pinA, { x: 0, y: 0 });
   const inputB = pinPiece(pinB, { x: 0, y: ROW_GAP });
   const nand = piece({ type: "nand" }, { x: NAND_X, y: NAND_Y });
   const output = pinPiece(pinOut, { x: OUTPUT_X, y: OUTPUT_Y });
-  /* oxlint-enable eslint/id-length */
   const draft = {
     pins: [pinA, pinB, pinOut],
     instances: [inputA, inputB, nand, output],

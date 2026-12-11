@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, RefObject } from "react";
 import { useStore } from "zustand";

@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { InstanceId } from "~/shared/ids";
 
 import { SCREEN_PAD } from "../domain/camera";

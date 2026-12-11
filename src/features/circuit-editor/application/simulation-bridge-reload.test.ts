@@ -47,7 +47,6 @@ describe("connectSimulation skips reloads that change no netlist", () => {
     const { pinA } = pinsOf(editor);
     const instanceId = pick(openCircuit(editor.getState()).instances, 0).id;
     sent.length = 0;
-    // oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names
     dispatch({ type: "moveChip", chipId, instanceId, position: { x: 7, y: 9 } });
     dispatch({ type: "renameChip", chipId, name: "Renamed" });
     dispatch({ type: "recolorChip", chipId, color: "#abcdef" });

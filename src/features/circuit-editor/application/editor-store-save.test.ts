@@ -14,7 +14,6 @@ const addPin = (store: EditorStore, name: string, top: number) => {
     chipId: store.getState().chipId,
     pin: pinDef(name, "input"),
     instanceId: newInstanceId(),
-    // oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names
     position: { x: 0, y: top },
   });
 };

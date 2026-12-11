@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import path from "node:path";
 
 import type { FileChooser, Page } from "@playwright/test";

@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { Point, Wire } from "~/features/projects";
 import type { InstanceId } from "~/shared/ids";
 

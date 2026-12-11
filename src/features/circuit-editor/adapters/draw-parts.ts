@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { ChipInstance, PinDef } from "~/features/projects";
 import { readableTextOn } from "~/shared/contrast";
 

@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { Point } from "~/features/projects";
 
 import { screenToWorld, worldToScreen } from "./camera";

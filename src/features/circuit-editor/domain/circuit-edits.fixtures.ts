@@ -4,7 +4,6 @@ import type { ChipId } from "~/shared/ids";
 
 import type { PlaceableInstance } from "./actions";
 
-/* oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names */
 export const at = (left: number) => ({ x: left, y: 0 });
 
 export const nandPiece = (left = 0): PlaceableInstance => piece({ type: "nand" }, at(left));

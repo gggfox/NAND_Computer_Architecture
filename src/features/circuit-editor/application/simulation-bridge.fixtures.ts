@@ -60,6 +60,5 @@ export const pinsOf = (editor: ReturnType<typeof setup>["editor"]) => {
 export const placeNand = (editor: ReturnType<typeof setup>["editor"]) => ({
   type: "placeChip" as const,
   chipId: editor.getState().chipId,
-  /* oxlint-disable-next-line eslint/id-length -- `x` and `y` are coordinate names */
   instance: piece({ type: "nand" }, { x: 480, y: 0 }),
 });

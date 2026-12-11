@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import { expect } from "vitest";
 
 import { EMPTY_CIRCUIT, newChip, piece, projectWith, wire } from "~/features/projects";

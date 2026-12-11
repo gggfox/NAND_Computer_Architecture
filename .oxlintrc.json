@@ -76,7 +76,7 @@
     "eslint/no-duplicate-imports": ["error", { "allowSeparateTypeImports": true }],
     // Identity/sentinel values (-1 from indexOf, 0, 1) are not magic; everything else needs a named constant.
     "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "ignoreArrayIndexes": true }],
-    "eslint/id-length": ["error", { "checkGeneric": false }],
+    "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["x", "y"] }],
     "eslint/func-style": ["error", "declaration", { "allowArrowFunctions": true }],
     "unicorn/text-encoding-identifier-case": ["error", { "withDash": true }],
     // Formatter-owned (oxfmt, Task 4): import order and whitespace/casing rules eslint-config-prettier also disables.
@@ -201,7 +201,7 @@
         "**/features/circuit-editor/domain/to-netlist-source.test.ts"
       ],
       "rules": {
-        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b"] }]
+        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b", "x", "y"] }]
       }
     },
     {
@@ -218,7 +218,7 @@
         // A spec body is a linear script of user steps and assertions.
         "eslint/max-statements": "off",
         // `a` and `b` are the NAND input pin names, as in the editor and simulation.
-        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b"] }]
+        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b", "x", "y"] }]
       }
     },
     {
@@ -271,7 +271,12 @@
     },
     {
       "files": ["**/src/**"],
-      "excludeFiles": ["**/src/shared/ui/**", "**/src/shared/zod.ts", "**/features/simulation/**"],
+      "excludeFiles": [
+        "**/src/shared/ui/**",
+        "**/src/shared/zod.ts",
+        "**/src/i18n/messages-parity.test.ts",
+        "**/features/simulation/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -325,7 +330,7 @@
       // `a` and `b` are the NAND input pin names in the netlist format (Task 11 interface).
       "files": ["**/features/simulation/**"],
       "rules": {
-        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b"] }]
+        "eslint/id-length": ["error", { "checkGeneric": false, "exceptions": ["a", "b", "x", "y"] }]
       }
     },
     {

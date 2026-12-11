@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { PinKey, Point } from "~/features/projects";
 import { assertNever } from "~/shared/assert-never";
 import type { InstanceId, WireId } from "~/shared/ids";

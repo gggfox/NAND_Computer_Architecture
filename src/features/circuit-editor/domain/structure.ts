@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { ChipInstance, PinRef, Wire, WireColor } from "~/features/projects";
 import { m } from "~/i18n/paraglide/messages";
 import type { ChipId, InstanceId, PinId, WireId } from "~/shared/ids";

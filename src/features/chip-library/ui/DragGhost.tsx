@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are coordinate names */
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useStore } from "zustand";

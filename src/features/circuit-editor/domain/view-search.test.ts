@@ -1,4 +1,3 @@
-/* oxlint-disable eslint/id-length -- `x` and `y` are the public URL search param names */
 import { describe, expect, test } from "vitest";
 
 import { newChip, projectWith } from "~/features/projects";
