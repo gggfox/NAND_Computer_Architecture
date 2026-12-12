@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import type { RefObject } from "react";
 
+import { isFocusLost } from "~/shared/focus-return";
+
 import type { EditorSession } from "../application/editor-session";
 import { rowAfter, rowNear } from "../domain/pin-rows";
 import { afterOverlayCloses, createNameFocus } from "./name-focus";
@@ -36,10 +38,12 @@ export const useRowActions = (
       commands.remove(pinId);
       if (near === undefined) {
         afterOverlayCloses(() => {
-          fallback.current?.focus();
+          if (isFocusLost()) {
+            fallback.current?.focus();
+          }
         });
       } else {
-        focus.focusSoon(near.pinId);
+        focus.focusSoonIfLost(near.pinId);
       }
     },
     onSetInput: (pinId, value) => {

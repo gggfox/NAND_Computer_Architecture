@@ -26,3 +26,25 @@ export const takeFocusReturn = (): Focusable | undefined => {
   delete state.target;
   return element?.isConnected === true ? element : undefined;
 };
+
+/** The part of a document that tells where focus is. */
+export interface FocusDocument {
+  readonly activeElement: { readonly closest: (selector: string) => unknown } | null | undefined;
+  readonly body: unknown;
+}
+
+const CONTROLS = "button, input, select, textarea, a[href]";
+
+/**
+ * True when no control has focus: the page body, or a container such as a closing dialog's panel.
+ * A person who moved focus to a control has not lost it.
+ */
+export const isFocusLost = (page: FocusDocument = document): boolean => {
+  const active = page.activeElement;
+  return (
+    active === null ||
+    active === undefined ||
+    active === page.body ||
+    active.closest(CONTROLS) === null
+  );
+};

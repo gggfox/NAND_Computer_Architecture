@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import type { RefCallback } from "react";
 
+import { isFocusLost } from "~/shared/focus-return";
 import type { Focusable } from "~/shared/focus-return";
 
 type Candidate = Focusable | null | undefined;
@@ -24,6 +25,15 @@ const PLAN_MS = 1000;
 const afterFrame = (task: () => void): void => {
   requestAnimationFrame(() => {
     requestAnimationFrame(task);
+  });
+};
+
+/** After two frames, focuses the first candidate in the page, but only if focus is lost. */
+const focusIfLostAfterFrames = (candidates: readonly Candidate[]): void => {
+  afterFrame(() => {
+    if (isFocusLost()) {
+      focusFirst(candidates);
+    }
   });
 };
 
@@ -68,7 +78,10 @@ export const focusRowWhenReady = (key: string): void => {
 export interface RowFocus {
   /** Put this on the row's button. */
   readonly register: RefCallback<HTMLButtonElement>;
-  /** Call it after a dialog from this row closes. Focus goes to the row's button. */
+  /**
+   * Call it after a dialog from this row closes. React Aria returns focus at once. This moves
+   * focus to the row's button only if focus is lost, so it never takes focus from a later control.
+   */
   readonly returnFocus: () => void;
   /**
    * Call it before an action that can remove the row. If the row goes, focus moves to the next
@@ -101,9 +114,7 @@ export function useRowFocus(key: string, lastKey?: string): RowFocus {
       const plan = plans.get(key);
       plans.delete(key);
       if (plan !== undefined) {
-        afterFrame(() => {
-          focusFirst(plan);
-        });
+        focusIfLostAfterFrames(plan);
       }
     },
     [key],
@@ -111,9 +122,7 @@ export function useRowFocus(key: string, lastKey?: string): RowFocus {
   return {
     register,
     returnFocus: () => {
-      afterFrame(() => {
-        focusFirst([buttons.get(key)]);
-      });
+      focusIfLostAfterFrames([buttons.get(key)]);
     },
     prepareRemoval: () => {
       const button = buttons.get(key);

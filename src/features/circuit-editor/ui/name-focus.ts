@@ -1,3 +1,4 @@
+import { isFocusLost } from "~/shared/focus-return";
 import type { PinId } from "~/shared/ids";
 
 /** Moves focus between the Pins panel's name fields, which register as they mount. */
@@ -7,6 +8,8 @@ export interface NameFocus {
   readonly focus: (pinId: PinId) => void;
   /** The same, once a closing menu or dialog has given focus back to its opener. */
   readonly focusSoon: (pinId: PinId) => void;
+  /** The same, but only if no control has focus then, as after a delete. */
+  readonly focusSoonIfLost: (pinId: PinId) => void;
   /** Leaves the name field for its row, which arrow keys then move from. */
   readonly leave: (pinId: PinId) => void;
 }
@@ -38,6 +41,13 @@ export const createNameFocus = (): NameFocus => {
     focusSoon: (pinId) => {
       afterOverlayCloses(() => {
         focus(pinId);
+      });
+    },
+    focusSoonIfLost: (pinId) => {
+      afterOverlayCloses(() => {
+        if (isFocusLost()) {
+          focus(pinId);
+        }
       });
     },
     leave: (pinId) => {
