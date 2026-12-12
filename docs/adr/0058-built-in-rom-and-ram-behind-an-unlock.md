@@ -18,4 +18,4 @@ ADR 1 says every logic chip, memory included, is built from NAND. It allows fast
 - The unlock test needs a reference model of the small memory chips. The app keeps the unlock state per project.
 - A user who does not want the lesson cannot skip it. A later ADR can add a skip if users ask.
 - The hex file format and its parser are decided in #39.
-- The work is split into agent-scoped issues under #35.
+- The work is split into agent-scoped issues under #35: #129 (parts and memory view) and #130 (memory test and unlock).
