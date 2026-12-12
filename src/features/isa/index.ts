@@ -1,4 +1,6 @@
-export { hackIsa, type HackState } from "./domain/hack/hack";
+export { createHackRam, type HackMemory } from "./domain/hack/memory";
+export { hackIsa } from "./domain/hack/hack";
+export type { HackState } from "./domain/hack/emulator";
 export type {
   AssembleError,
   DisassembleError,

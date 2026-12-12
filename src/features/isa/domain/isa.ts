@@ -26,9 +26,11 @@ export type DisassembleError =
   | { readonly type: "WordOutOfRange"; readonly word: number }
   | { readonly type: "InvalidInstruction"; readonly word: number };
 
-export interface StepError {
-  readonly type: "NotImplemented";
-}
+export type StepError =
+  | { readonly type: "PcOutOfRom"; readonly pc: number; readonly romSize: number }
+  | { readonly type: "InvalidInstruction"; readonly word: number }
+  | { readonly type: "WordOutOfRange"; readonly word: number }
+  | { readonly type: "AddressOutOfRange"; readonly address: number; readonly size: number };
 
 export interface Isa<State> {
   readonly name: string;

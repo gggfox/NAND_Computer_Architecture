@@ -56,11 +56,4 @@ describe("hack isa description", () => {
     ]);
     expect(hackIsa.probeNames).toEqual(["A", "D", "PC"]);
   });
-
-  it("returns a typed not-implemented error from step", () => {
-    expect(hackIsa.step({ registerA: 0, registerD: 0, pc: 0 })).toEqual({
-      ok: false,
-      error: { type: "NotImplemented" },
-    });
-  });
 });
