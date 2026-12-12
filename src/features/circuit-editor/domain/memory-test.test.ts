@@ -1,57 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { MEMORY_PIN, piece, wire } from "~/features/projects";
 import type { BitWidth } from "~/features/projects";
+import { newChipId } from "~/shared/ids";
 
 import { memoryTestValue, runMemoryTest } from "./memory-test";
-import { end, io, nandPart, single } from "./to-netlist-source.fixtures";
+import { chipWith } from "./memory-test.fixtures";
+import type { Build } from "./memory-test.fixtures";
+import { io, single } from "./to-netlist-source.fixtures";
 
 const WORD = 16;
 const NIBBLE = 4;
 const BYTE = 8;
-const NAND_OUT = 2;
 const RAM8 = 8;
 const RAM64 = 64;
 const SMALL = 4;
-
-interface Build {
-  readonly addressBits?: BitWidth;
-  readonly size?: number;
-  readonly alwaysWrite?: boolean;
-  readonly names?: readonly [string, string, string];
-}
-
-const NAMES = ["in", "load", "address"] as const;
-
-const chipWith = ({
-  addressBits = NIBBLE,
-  size = RAM8,
-  alwaysWrite = false,
-  names = NAMES,
-}: Build) => {
-  const [dataName, loadName, addressName] = names;
-  const pins = io([[addressName, addressBits], [dataName, WORD], loadName], [["out", WORD]]);
-  const ram = piece({ type: "ram", wordWidth: WORD, size, words: [] });
-  const clock = piece({ type: "clock" });
-  const [notLoad, always] = [nandPart(), nandPart()];
-  const loadPiece = pins.piece(loadName);
-  const gate = [
-    wire(end(loadPiece), end(notLoad, 0)),
-    wire(end(loadPiece), end(notLoad, 1)),
-    wire(end(loadPiece), end(always, 0)),
-    wire(end(notLoad, NAND_OUT), end(always, 1)),
-  ];
-  const writeFrom = alwaysWrite ? end(always, NAND_OUT) : end(loadPiece);
-  const wires = [
-    wire(end(pins.piece(addressName)), end(ram, MEMORY_PIN.address), addressBits),
-    wire(end(pins.piece(dataName)), end(ram, MEMORY_PIN.dataIn), WORD),
-    wire(writeFrom, end(ram, MEMORY_PIN.write)),
-    wire(end(clock), end(ram, MEMORY_PIN.clock)),
-    wire(end(ram, MEMORY_PIN.dataOut), end(pins.piece("out")), WORD),
-    ...(alwaysWrite ? gate : []),
-  ];
-  return single({ pins, parts: alwaysWrite ? [ram, clock, notLoad, always] : [ram, clock], wires });
-};
 
 const run = (build: Build) => {
   const { host, project } = chipWith(build);
@@ -88,6 +50,13 @@ describe("runMemoryTest fails", () => {
     });
   });
 
+  it("a chip that never settles fails with the step that did not settle", () => {
+    expect(run({ ring: true })).toEqual({
+      ok: false,
+      error: { type: "Unstable", phase: "write", address: 0 },
+    });
+  });
+
   it("names the expected and actual word of a failing step", () => {
     const result = run({ size: SMALL });
     expect(!result.ok && result.error).toMatchObject({
@@ -108,6 +77,49 @@ describe("runMemoryTest fails", () => {
     expect(run({ addressBits: WORD, size: RAM8 })).toEqual({
       ok: false,
       error: { type: "WrongWidth", pin: "address", expected: NIBBLE },
+    });
+  });
+});
+
+type Widths = readonly [BitWidth, BitWidth, BitWidth];
+
+const pinsOnly = ([inBits, loadBits, outBits]: Widths) => {
+  const pins = io(
+    [
+      ["address", NIBBLE],
+      ["in", inBits],
+      ["load", loadBits],
+    ],
+    [["out", outBits]],
+  );
+  const { host, project } = single({ pins, wires: [] });
+  return runMemoryTest(project, host.id);
+};
+
+describe("runMemoryTest pin checks", () => {
+  it.each([
+    { pin: "in", widths: [BYTE, 1, WORD] },
+    { pin: "load", widths: [WORD, NIBBLE, WORD] },
+    { pin: "out", widths: [WORD, 1, BYTE] },
+  ] satisfies { pin: string; widths: Widths }[])(
+    "a $pin pin of the wrong width is a WrongWidth failure",
+    ({ pin, widths }) => {
+      expect(pinsOnly(widths)).toMatchObject({ ok: false, error: { type: "WrongWidth", pin } });
+    },
+  );
+
+  it("a chip with the right pins but no parts is not runnable", () => {
+    expect(pinsOnly([WORD, 1, WORD])).toMatchObject({
+      ok: false,
+      error: { type: "NotRunnable" },
+    });
+  });
+
+  it("an unknown chip is a MissingPins failure", () => {
+    const { project } = chipWith({});
+    expect(runMemoryTest(project, newChipId())).toMatchObject({
+      ok: false,
+      error: { type: "MissingPins" },
     });
   });
 });

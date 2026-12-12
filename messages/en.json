@@ -462,7 +462,7 @@
   "memory_test_unlocked": "Built-in memory parts are unlocked.",
   "memory_test_passed": "The chip passed the test for {words} words.",
   "memory_test_missing_pins": "The chip has no pin named: {pins}.",
-  "memory_test_wrong_width": "Pin {pin} must be {bits} bits wide.",
+  "memory_test_wrong_width": "Pin {pin} needs a width of {bits}.",
   "memory_test_not_runnable": "The chip cannot run yet. Fix the wiring first.",
   "memory_test_unstable": "The chip did not settle at step {phase}, address {address}.",
   "memory_test_mismatch": "Step {phase}, address {address}: expected {expected}, got {actual}.",

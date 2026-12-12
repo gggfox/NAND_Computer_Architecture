@@ -1,7 +1,7 @@
 import { findChip } from "~/features/projects";
 import type { Circuit, Project } from "~/features/projects";
 import { compileNetlist, createEngine } from "~/features/simulation";
-import type { Engine, Netlist } from "~/features/simulation";
+import type { CompileError, Engine, Netlist } from "~/features/simulation";
 import type { ChipId } from "~/shared/ids";
 import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
@@ -27,7 +27,7 @@ export type MemoryTestPhase = "write" | "read" | "no-load" | "neighbour";
 export type MemoryTestFailure =
   | { readonly type: "MissingPins"; readonly missing: readonly string[] }
   | { readonly type: "WrongWidth"; readonly pin: string; readonly expected: number }
-  | { readonly type: "NotRunnable"; readonly error: NetlistSourceError | "compile" }
+  | { readonly type: "NotRunnable"; readonly error: NetlistSourceError | CompileError }
   | { readonly type: "Unstable"; readonly phase: MemoryTestPhase; readonly address: number }
   | {
       readonly type: "Mismatch";
@@ -240,7 +240,7 @@ const compile = (project: Project, chipId: ChipId): Result<Netlist, MemoryTestFa
     return err({ type: "NotRunnable", error: flat.error });
   }
   const compiled = compileNetlist(flat.value.source);
-  return compiled.ok ? compiled : err({ type: "NotRunnable", error: "compile" });
+  return compiled.ok ? compiled : err({ type: "NotRunnable", error: compiled.error });
 };
 
 const execute = (

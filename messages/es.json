@@ -462,7 +462,7 @@
   "memory_test_unlocked": "Las piezas de memoria integradas están desbloqueadas.",
   "memory_test_passed": "El chip pasó la prueba de {words} palabras.",
   "memory_test_missing_pins": "El chip no tiene un pin llamado: {pins}.",
-  "memory_test_wrong_width": "El pin {pin} debe tener {bits} bits de ancho.",
+  "memory_test_wrong_width": "El pin {pin} necesita un ancho de {bits}.",
   "memory_test_not_runnable": "El chip aún no puede ejecutarse. Corrige primero el cableado.",
   "memory_test_unstable": "El chip no se estabilizó en el paso {phase}, dirección {address}.",
   "memory_test_mismatch": "Paso {phase}, dirección {address}: se esperaba {expected}, se obtuvo {actual}.",
