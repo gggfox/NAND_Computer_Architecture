@@ -66,3 +66,9 @@ Terms used across code, issues and docs. Use these names; avoid the listed synon
 - **Wires list**: the second list of the structure view. One row per wire, such as `Input A out to NAND gate 1 a`, in the reading order of the sink pin.
 - **Row actions menu**: the "Actions for {row}" menu button on a part, pin or wire row of the structure view. Its entries send the same interaction commands as the canvas menus. _Avoid_: context menu, command palette.
 - **Wire to… dialog**: the dialog opened from a pin's Actions menu ("Wire to…" on an output, "Wire from…" on an input). It lists only legal pins, with a search field and a bit field for buses. A refusal shows inside the dialog.
+- **Built-in memory**: a ROM or RAM part run by a fast built-in model, not by NAND gates. It unlocks after the user's own small RAM passes the memory test. A RAM holds up to 16K words and a ROM up to 32K words. _Avoid_: native RAM, magic RAM.
+- **Word**: one value stored at one memory address. Its width is a setting on the part, 16 bits by default.
+- **Memory unlock**: the state of a project in which the built-in memory parts are available. It starts when a user's chip passes the app's test for a small RAM (RAM8 or RAM64). It is never guessed from a circuit.
+- **Memory test**: the app's fixed test of a small RAM chip. It writes and reads words and checks the outputs. A pass gives the memory unlock.
+- **Memory view**: the dialog that a double-click on a built-in memory part opens. It is an editable hex table of address and value, and it marks the last read and the last write. _Avoid_: hex editor, memory dump.
+- **Load hex file**: the button in a ROM's memory view that fills the ROM from a hex file (#39).
