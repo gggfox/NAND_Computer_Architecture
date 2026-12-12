@@ -76,3 +76,8 @@ Terms used across code, issues and docs. Use these names; avoid the listed synon
 - **Hack**: the Nand2Tetris Isa and the first one in the app. 16-bit words, registers A and D, and a program counter. Its assembly syntax is the course syntax.
 - **Reference emulator**: the pure `step(state)` function of an Isa. It runs the same program as the user's CPU, so the app can compare the two. _Avoid_: golden model, simulator.
 - **Probe (CPU)**: a chip in the user's CPU that the user tags with a name the Isa needs, such as A, D or PC. The app compares its value with the reference emulator after each instruction. Not the same as a probe of the engine, which reports signal levels.
+- **Debug panel**: the one panel that shows the CPU state: registers, a memory table, the program counter with a disassembly list, and step controls. A bottom sheet on phones, a side panel on wide screens. _Avoid_: debugger window, inspector.
+- **Register view**: the part of the debug panel that shows the live value of each CPU probe (see **Probe (CPU)**), such as `A`, `D` and `PC`. The user tags chips as probes. An ISA module lists the probe names it requires.
+- **Disassembly list**: the list of program lines in the debug panel, one per address, made by `Isa.disassemble`. The line at the program counter is highlighted. _Avoid_: listing, code view.
+- **Breakpoint**: a disassembly line marked by a click. A run stops when the program counter equals its address.
+- **Step controls**: the three debug panel controls: step one instruction, run to a breakpoint, and pause.
