@@ -22,6 +22,7 @@ import {
   useSessionErrors,
 } from "~/features/circuit-editor";
 import type { Camera, EditorSearch, EditorSession } from "~/features/circuit-editor";
+import { ComparePanel } from "~/features/compare-view";
 import { DebugPanel } from "~/features/debug-panel";
 import { hackIsa } from "~/features/isa";
 import {
@@ -197,6 +198,7 @@ function Editor({ project }: EditorProps): ReactNode {
       <PinsPanel session={session} />
       <ProbesPanel session={session} names={hackIsa.probeNames} />
       <LiveDebugPanel session={session} />
+      <ComparePanel session={session} />
       <StructureView session={session} />
     </>
   );

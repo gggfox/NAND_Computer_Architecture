@@ -497,5 +497,12 @@
   "compare_differs": "Tu CPU difiere en la instrucción {instruction} (`{disassembly}`): {probe} = {actual}, se esperaba {expected}.",
   "compare_missing_probe": "Etiqueta un chip con el nombre de sonda {probe} antes de comparar.",
   "compare_runner_failed": "Tu CPU no terminó la instrucción {instruction}.",
-  "compare_emulator_failed": "El emulador de referencia no puede ejecutar la instrucción {instruction}."
+  "compare_emulator_failed": "El emulador de referencia no puede ejecutar la instrucción {instruction}.",
+  "compare_heading": "Comparar con la referencia",
+  "compare_isa_label": "Conjunto de instrucciones",
+  "compare_program_label": "Programa en ensamblador",
+  "compare_program_hint": "Una instrucción por línea. La primera pieza ROM del chip abierto recibe el programa.",
+  "compare_run": "Comparar",
+  "compare_assemble_failed": "La línea {line} del programa no es válida.",
+  "compare_no_rom": "Coloca una pieza ROM en el chip abierto. La comparación carga el programa en ella."
 }
