@@ -24,6 +24,7 @@ const SIMULATION_MESSAGES = {
   WireLoop: () => m.netlist_error_wire_loop(),
   SignalOutOfRange: () => m.engine_error_signal_out_of_range(),
   InvalidInputCount: () => m.engine_error_invalid_input_count(),
+  InvalidMemory: () => m.engine_error_invalid_memory(),
   BadMessage: () => m.engine_error_bad_message(),
   WorkerFailed: () => m.engine_error_worker_failed(),
 } satisfies Record<SimulationError["type"], () => string>;
@@ -72,6 +73,12 @@ const builtInName = (kind: BuiltInKind): string => {
     }
     case "merge": {
       return m.chip_merge({ width: kind.width });
+    }
+    case "ram": {
+      return m.chip_ram({ width: kind.wordWidth, size: kind.size });
+    }
+    case "rom": {
+      return m.chip_rom({ width: kind.wordWidth, size: kind.size });
     }
     default: {
       return assertNever(kind);

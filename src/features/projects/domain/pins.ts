@@ -1,6 +1,7 @@
 /* oxlint-disable typescript/prefer-readonly-parameter-types -- projects and circuits carry branded ids (mutable object types); none is mutated */
 import { assertNever } from "~/shared/assert-never";
 
+import { memoryPins } from "./memory-pins";
 import type {
   BitWidth,
   BusWidth,
@@ -59,9 +60,17 @@ const customInfo = (project: Project, chipId: string, pin: PinKey): EndpointInfo
     : info(def.direction === "input" ? "sink" : "source", def.width);
 };
 
+type MemoryKind = Extract<InstanceKind, { type: "ram" | "rom" }>;
+type BuiltinKind = Exclude<InstanceKind, { type: "custom" | "ram" | "rom" }>;
+
+const memoryInfo = (kind: MemoryKind, pin: PinKey): EndpointInfo | undefined => {
+  const found = memoryPins(kind).find((item) => item.number === pin);
+  return found && info(found.role, found.width);
+};
+
 const builtinInfo = (
   circuit: Circuit,
-  kind: Exclude<InstanceKind, { type: "custom" }>,
+  kind: BuiltinKind,
   pin: PinKey,
 ): EndpointInfo | undefined => {
   if (typeof pin !== "number" || !Number.isInteger(pin) || pin < 0) {
@@ -96,10 +105,15 @@ export const endpointInfo = (
   circuit: Circuit,
   instance: ChipInstance,
   pin: PinKey,
-): EndpointInfo | undefined =>
-  instance.kind.type === "custom"
-    ? customInfo(project, instance.kind.chipId, pin)
-    : builtinInfo(circuit, instance.kind, pin);
+): EndpointInfo | undefined => {
+  const { kind } = instance;
+  if (kind.type === "custom") {
+    return customInfo(project, kind.chipId, pin);
+  }
+  return kind.type === "ram" || kind.type === "rom"
+    ? memoryInfo(kind, pin)
+    : builtinInfo(circuit, kind, pin);
+};
 
 const range = (count: number): readonly number[] =>
   Array.from({ length: count }, (_unused, index) => index);
@@ -107,12 +121,7 @@ const range = (count: number): readonly number[] =>
 const NAND_PINS: readonly PinKey[] = [0, 1, NAND_OUT];
 const SINGLE_PIN: readonly PinKey[] = [0];
 
-/**
- * Every pin of a placed instance, in drawing order: built-ins by number, a custom chip by the
- * saved version's Pins-panel order (no pins while it is unsaved or missing).
- */
-export const pinKeys = (project: Project, instance: ChipInstance): readonly PinKey[] => {
-  const { kind } = instance;
+const builtinKeys = (kind: BuiltinKind): readonly PinKey[] => {
   switch (kind.type) {
     case "nand": {
       return NAND_PINS;
@@ -125,12 +134,23 @@ export const pinKeys = (project: Project, instance: ChipInstance): readonly PinK
     case "merge": {
       return range(kind.width + 1);
     }
-    case "custom": {
-      const saved = project.chips.find((chip) => chip.id === kind.chipId)?.saved;
-      return saved?.pins.map((pin) => pin.id) ?? [];
-    }
     default: {
       return assertNever(kind);
     }
   }
+};
+
+/**
+ * Every pin of a placed instance, in drawing order: built-ins by number, a custom chip by the
+ * saved version's Pins-panel order (no pins while it is unsaved or missing).
+ */
+export const pinKeys = (project: Project, instance: ChipInstance): readonly PinKey[] => {
+  const { kind } = instance;
+  if (kind.type === "custom") {
+    const saved = project.chips.find((chip) => chip.id === kind.chipId)?.saved;
+    return saved?.pins.map((pin) => pin.id) ?? [];
+  }
+  return kind.type === "ram" || kind.type === "rom"
+    ? memoryPins(kind).map((item) => item.number)
+    : builtinKeys(kind);
 };

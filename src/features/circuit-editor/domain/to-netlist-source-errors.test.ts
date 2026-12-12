@@ -101,6 +101,8 @@ const walkOf = (project: Project): Walk => ({
   project,
   nands: [],
   nandIndex: new Map(),
+  memories: [],
+  memoryIndex: new Map(),
   frames: new Map(),
   checked: new Map(),
 });

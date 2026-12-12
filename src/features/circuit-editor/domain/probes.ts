@@ -1,5 +1,6 @@
 import type { PinKey } from "~/features/projects";
 import type { NetlistSource, SignalRef } from "~/features/simulation";
+import { assertNever } from "~/shared/assert-never";
 import type { InstanceId } from "~/shared/ids";
 
 import { pinLevelKey } from "./signals";
@@ -19,8 +20,23 @@ export interface ProbedNetlist {
   readonly slots: readonly ProbeSlot[];
 }
 
-const refKey = (ref: SignalRef): string =>
-  ref.kind === "clock" ? "clock" : `${ref.kind}:${String(ref.index)}`;
+const refKey = (ref: SignalRef): string => {
+  switch (ref.kind) {
+    case "clock": {
+      return "clock";
+    }
+    case "memory": {
+      return `memory:${String(ref.block)}:${String(ref.bit)}`;
+    }
+    case "input":
+    case "nand": {
+      return `${ref.kind}:${String(ref.index)}`;
+    }
+    default: {
+      return assertNever(ref);
+    }
+  }
+};
 
 /**
  * Appends each distinct probed signal to the netlist's outputs, after the open chip's own outputs,

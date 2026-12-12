@@ -81,3 +81,44 @@ test("a state reply needs clock and running", () => {
   expect(FromEngineSchema.safeParse({ ...base, running: false }).success).toBe(false);
   expect(FromEngineSchema.safeParse({ ...base, clock: 0, running: false }).success).toBe(true);
 });
+
+const memory = {
+  spec: { kind: "ram", wordWidth: 16, size: 4 },
+  words: [{ address: 1, value: 2 }],
+  address: [{ kind: "input", index: 0 }],
+  dataIn: [],
+  write: { kind: "clock" },
+  clock: { kind: "clock" },
+} as const;
+
+const loadWith = (block: unknown) => ({
+  type: "load",
+  seed: 1,
+  source: {
+    inputCount: 1,
+    nands: [],
+    outputs: [{ kind: "memory", block: 0, bit: 0 }],
+    memories: [block],
+  },
+});
+
+describe("a load message with memory", () => {
+  test("accepts a memory block and a memory output", () => {
+    expect(ToEngineSchema.safeParse(loadWith(memory)).success).toBe(true);
+  });
+
+  test.each([
+    { ...memory, spec: { ...memory.spec, wordWidth: 12 } },
+    { ...memory, spec: { ...memory.spec, size: 40_000 } },
+    { ...memory, words: [{ address: -1, value: 2 }] },
+    { ...memory, address: Array.from({ length: 17 }, () => ({ kind: "clock" })) },
+    { ...memory, spec: { ...memory.spec, kind: "flash" } },
+  ] as const)("rejects %o", (block: unknown) => {
+    expect(ToEngineSchema.safeParse(loadWith(block)).success).toBe(false);
+  });
+
+  test("accepts the InvalidMemory error", () => {
+    const reply = { type: "error", error: { type: "InvalidMemory", block: 0 } };
+    expect(FromEngineSchema.safeParse(reply).success).toBe(true);
+  });
+});

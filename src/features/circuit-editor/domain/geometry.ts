@@ -7,7 +7,16 @@ import type { ChipLayout, LayoutCache, LayoutSource, Rect } from "./chip-layout"
 export { GRID } from "./chip-layout";
 export type { Rect, Size } from "./chip-layout";
 
-export type Part = "nand" | "clock" | "split" | "merge" | "custom" | "input" | "output";
+export type Part =
+  | "nand"
+  | "clock"
+  | "split"
+  | "merge"
+  | "ram"
+  | "rom"
+  | "custom"
+  | "input"
+  | "output";
 
 /** The part an instance is; a pin piece is the direction of its pin definition. */
 export const partOf = (circuit: Circuit, instance: ChipInstance): Part => {

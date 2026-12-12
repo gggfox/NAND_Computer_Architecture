@@ -1,10 +1,18 @@
 import { findChip, findInvalidWire } from "~/features/projects";
-import type { ChipInstance, Circuit, PinKey, Project, Wire } from "~/features/projects";
+import type {
+  ChipInstance,
+  Circuit,
+  MemoryPartKind,
+  PinKey,
+  Project,
+  Wire,
+} from "~/features/projects";
 import type { ChipId, InstanceId, WireId } from "~/shared/ids";
 import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
 
 import { indexOf } from "./flatten-index";
+import type { IoLayout } from "./io-layout";
 
 /** `path` lists the custom-instance ids from the open chip down to the failing circuit. */
 export type NetlistSourceError =
@@ -55,6 +63,13 @@ export interface Walk {
   readonly project: Project;
   readonly nands: { readonly frame: Frame; readonly instanceId: InstanceId }[];
   readonly nandIndex: PerFrame<InstanceId, number>;
+  /** ROM and RAM parts in pre-order, and the block number of each. */
+  readonly memories: {
+    readonly frame: Frame;
+    readonly instanceId: InstanceId;
+    readonly kind: MemoryPartKind;
+  }[];
+  readonly memoryIndex: PerFrame<InstanceId, number>;
   /** The frame each custom instance expands to. */
   readonly frames: PerFrame<InstanceId, Frame>;
   /** `findInvalidWire` per circuit: a saved version is checked once, however often it is placed. */
@@ -172,5 +187,41 @@ const expand = (walk: Walk, visit: Visit): NetlistSourceError | undefined => {
     setIn(walk.nandIndex, frame, instance.id, walk.nands.length);
     walk.nands.push({ frame, instanceId: instance.id });
   }
+  if (instance.kind.type === "ram" || instance.kind.type === "rom") {
+    setIn(walk.memoryIndex, frame, instance.id, walk.memories.length);
+    walk.memories.push({ frame, instanceId: instance.id, kind: instance.kind });
+  }
   return undefined;
+};
+
+type Outcome<T> = Result<T, NetlistSourceError>;
+
+export const mapAll = <T, U>(
+  items: readonly T[],
+  each: (item: T) => Outcome<U>,
+): Outcome<readonly U[]> => {
+  const values: U[] = [];
+  for (const item of items) {
+    const outcome = each(item);
+    if (!outcome.ok) {
+      return outcome;
+    }
+    values.push(outcome.value);
+  }
+  return ok(values);
+};
+
+export const outputBits = (top: Frame, layout: IoLayout): Outcome<readonly PinBit[]> => {
+  const slots = mapAll(layout.outputs, (slot) => {
+    const instanceId = pieceOf(top.circuit, slot.pinId);
+    return instanceId === undefined
+      ? err<NetlistSourceError>({ type: "UnconnectedPin", path: top.path, pin: slot.pinId, bit: 0 })
+      : ok(Array.from({ length: slot.width }, (_unused, bit) => ({ instanceId, pin: 0, bit })));
+  });
+  return slots.ok ? ok(slots.value.flat()) : slots;
+};
+
+export const inputCountOf = (layout: IoLayout): number => {
+  const last = layout.inputs.at(-1);
+  return last === undefined ? 0 : last.offset + last.width;
 };

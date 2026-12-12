@@ -69,6 +69,9 @@ const kindKey = (scene: Scene, instance: ChipInstance): string => {
   if (kind.type === "split" || kind.type === "merge") {
     return `${kind.type}:${String(kind.width)}`;
   }
+  if (kind.type === "ram" || kind.type === "rom") {
+    return `${kind.type}:${String(kind.wordWidth)}:${String(kind.size)}`;
+  }
   return kind.type === "pin" ? `pin:${partOf(scene.circuit, instance)}` : kind.type;
 };
 

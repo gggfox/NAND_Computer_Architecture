@@ -7,7 +7,17 @@ import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
 
 import { indexOf, sinkKey as pinKeyOf } from "./flatten-index";
-import { enumerate, getIn, pieceOf, setIn, unconnected } from "./flatten-walk";
+import { resolveMemory } from "./flatten-memory";
+import {
+  enumerate,
+  getIn,
+  inputCountOf,
+  mapAll,
+  outputBits,
+  pieceOf,
+  setIn,
+  unconnected,
+} from "./flatten-walk";
 import type { Frame, NetlistSourceError, PerFrame, PinBit, Walk } from "./flatten-walk";
 import { ioLayout } from "./io-layout";
 import type { IoLayout } from "./io-layout";
@@ -103,12 +113,30 @@ interface SourcePin {
   readonly at: PinBit;
 }
 
-const sourceOfKind = (resolver: Resolver, { frame, kind, at }: SourcePin): Outcome<SignalRef> => {
+/** A NAND's output, or one bit of a memory's data out: the parts the walk numbered. */
+const numberedSource = (resolver: Resolver, { frame, kind, at }: SourcePin): Outcome<SignalRef> => {
+  const memory = kind.type === "ram" || kind.type === "rom";
+  const number = getIn(
+    memory ? resolver.walk.memoryIndex : resolver.walk.nandIndex,
+    frame,
+    at.instanceId,
+  );
+  if (number === undefined) {
+    return err(unconnected(frame, at));
+  }
+  return ok(
+    memory ? { kind: "memory", block: number, bit: at.bit } : { kind: "nand", index: number },
+  );
+};
+
+const sourceOfKind = (resolver: Resolver, pin: SourcePin): Outcome<SignalRef> => {
+  const { frame, kind, at } = pin;
   const { instanceId, bit } = at;
   switch (kind.type) {
-    case "nand": {
-      const index = getIn(resolver.walk.nandIndex, frame, instanceId);
-      return index === undefined ? err(unconnected(frame, at)) : ok({ kind: "nand", index });
+    case "nand":
+    case "ram":
+    case "rom": {
+      return numberedSource(resolver, pin);
     }
     case "clock": {
       return ok(CLOCK);
@@ -155,22 +183,6 @@ const customSource = (resolver: Resolver, frame: Frame, at: PinBit): Outcome<Sig
     : sink(resolver, child, { instanceId: pieceId, pin: 0, bit: at.bit });
 };
 
-/** Maps every item, stopping at the first failure. */
-const mapAll = <T, U>(
-  items: readonly T[],
-  each: (item: T) => Outcome<U>,
-): Outcome<readonly U[]> => {
-  const values: U[] = [];
-  for (const item of items) {
-    const outcome = each(item);
-    if (!outcome.ok) {
-      return outcome;
-    }
-    values.push(outcome.value);
-  }
-  return ok(values);
-};
-
 const resolveNand = (
   resolver: Resolver,
   { frame, instanceId }: Walk["nands"][number],
@@ -183,20 +195,9 @@ const resolveNand = (
   return second.ok ? ok({ a: first.value, b: second.value }) : second;
 };
 
-/** Every bit of every output pin's piece, in layout order. */
-const outputBits = (top: Frame, layout: IoLayout): Outcome<readonly PinBit[]> => {
-  const slots = mapAll(layout.outputs, (slot) => {
-    const instanceId = pieceOf(top.circuit, slot.pinId);
-    return instanceId === undefined
-      ? err<NetlistSourceError>({ type: "UnconnectedPin", path: top.path, pin: slot.pinId, bit: 0 })
-      : ok(Array.from({ length: slot.width }, (_unused, bit) => ({ instanceId, pin: 0, bit })));
-  });
-  return slots.ok ? ok(slots.value.flat()) : slots;
-};
-
-const inputCountOf = (layout: IoLayout): number => {
-  const last = layout.inputs.at(-1);
-  return last === undefined ? 0 : last.offset + last.width;
+const resolveOutputs = (resolver: Resolver, top: Frame): Outcome<readonly SignalRef[]> => {
+  const bits = outputBits(top, resolver.layout);
+  return bits.ok ? mapAll(bits.value, (at) => sink(resolver, top, at)) : bits;
 };
 
 /** Every NAND's inputs, then every output bit, resolved to the engine's netlist. */
@@ -205,14 +206,22 @@ const resolveNetlist = (resolver: Resolver, top: Frame): Outcome<NetlistSource> 
   if (!nands.ok) {
     return nands;
   }
-  const bits = outputBits(top, resolver.layout);
-  if (!bits.ok) {
-    return bits;
+  const outputs = resolveOutputs(resolver, top);
+  if (!outputs.ok) {
+    return outputs;
   }
-  const outputs = mapAll(bits.value, (at) => sink(resolver, top, at));
-  return outputs.ok
-    ? ok({ inputCount: inputCountOf(resolver.layout), nands: nands.value, outputs: outputs.value })
-    : outputs;
+  const memories = mapAll(resolver.walk.memories, (entry) =>
+    resolveMemory((frame, at) => sink(resolver, frame, at), entry),
+  );
+  if (!memories.ok) {
+    return memories;
+  }
+  return ok({
+    inputCount: inputCountOf(resolver.layout),
+    nands: nands.value,
+    outputs: outputs.value,
+    ...(memories.value.length === 0 ? {} : { memories: memories.value }),
+  });
 };
 
 /** The signal behind each bit of one pin, or `undefined` when the pin or a bit does not resolve. */
@@ -267,6 +276,8 @@ export const toNetlistSource = (project: Project, chipId: ChipId): Outcome<Flatt
     project,
     nands: [],
     nandIndex: new Map(),
+    memories: [],
+    memoryIndex: new Map(),
     frames: new Map(),
     checked: new Map(),
   };
