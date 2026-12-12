@@ -492,5 +492,10 @@
   "debug_no_memory": "No hay memoria que mostrar. Coloca una pieza RAM en el chip abierto.",
   "probes_heading": "Sondas",
   "probes_pin_label": "Pin de la sonda {name}",
-  "probes_none": "Ningún pin"
+  "probes_none": "Ningún pin",
+  "compare_same": "Tu CPU coincide con la referencia tras {count} instrucciones.",
+  "compare_differs": "Tu CPU difiere en la instrucción {instruction} (`{disassembly}`): {probe} = {actual}, se esperaba {expected}.",
+  "compare_missing_probe": "Etiqueta un chip con el nombre de sonda {probe} antes de comparar.",
+  "compare_runner_failed": "Tu CPU no terminó la instrucción {instruction}.",
+  "compare_emulator_failed": "El emulador de referencia no puede ejecutar la instrucción {instruction}."
 }

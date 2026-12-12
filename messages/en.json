@@ -492,5 +492,10 @@
   "debug_no_memory": "No memory to show. Place a RAM part in the open chip.",
   "probes_heading": "Probes",
   "probes_pin_label": "Pin for probe {name}",
-  "probes_none": "No pin"
+  "probes_none": "No pin",
+  "compare_same": "Your CPU matches the reference after {count} instructions.",
+  "compare_differs": "Your CPU differs at instruction {instruction} (`{disassembly}`): {probe} = {actual}, expected {expected}.",
+  "compare_missing_probe": "Tag a chip with the probe name {probe} before you compare.",
+  "compare_runner_failed": "Your CPU did not finish instruction {instruction}.",
+  "compare_emulator_failed": "The reference emulator cannot run instruction {instruction}."
 }

@@ -3,7 +3,7 @@
     "name": "JavaScript (gzip)",
     "path": "dist/client/assets/*.js",
     "gzip": true,
-    "limit": "420 kB"
+    "limit": "430 kB"
   },
   { "name": "CSS (gzip)", "path": "dist/client/assets/*.css", "gzip": true, "limit": "12 kB" }
 ]

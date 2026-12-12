@@ -16,3 +16,8 @@ export const isErr = <T, E>(
 
 export const mapResult = <T, U, E>(result: Result<T, E>, fn: (value: T) => U): Result<U, E> =>
   result.ok ? ok(fn(result.value)) : result;
+
+export const andThen = <T, U, E>(
+  result: Result<T, E>,
+  fn: (value: T) => Result<U, E>,
+): Result<U, E> => (result.ok ? fn(result.value) : result);
