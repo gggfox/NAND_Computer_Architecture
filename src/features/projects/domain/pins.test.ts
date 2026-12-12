@@ -176,6 +176,7 @@ describe("memory parts", () => {
     [256, 8],
     [257, 16],
     [32_768, 16],
+    [100_000, 16],
   ])("a memory of %d words has a %d-bit address", (size, width) => {
     expect(memoryAddressWidth(size)).toBe(width);
   });

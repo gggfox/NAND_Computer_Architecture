@@ -6,6 +6,7 @@ import { compileNetlist, createEngine } from "~/features/simulation";
 import type { Engine } from "~/features/simulation";
 import type { ChipId } from "~/shared/ids";
 
+import { withProbes } from "./probes";
 import { toNetlistSource } from "./to-netlist-source";
 import { CLOCK, end, errorOf, io, nandPart, single, sourceOf } from "./to-netlist-source.fixtures";
 
@@ -155,5 +156,45 @@ describe("toNetlistSource with a ROM", () => {
     expect(source?.memories).toHaveLength(1);
     expect(source?.memories?.[0]?.clock).toEqual(CLOCK);
     expect(source?.outputs[0]).toEqual({ kind: "memory", block: 0, bit: 0 });
+  });
+});
+
+describe("memory parts beside other checks", () => {
+  it("a ROM with only an address and data out flattens with no write or clock", () => {
+    const pins = io([["A", NIBBLE]], [["Q", BYTE]]);
+    const rom = piece({ type: "rom", wordWidth: BYTE, size: 16, words: [PRESET] });
+    const wires = [
+      wire(end(pins.piece("A")), end(rom, MEMORY_PIN.address), NIBBLE),
+      wire(end(rom, 1), end(pins.piece("Q")), BYTE),
+    ];
+    const { host, project } = single({ pins, parts: [rom], wires });
+    const [block] = sourceOf(project, host.id)?.memories ?? [];
+    expect(block?.write).toBeUndefined();
+    expect(block?.clock).toBeUndefined();
+    expect(block?.dataIn).toEqual([]);
+  });
+
+  it("a RAM with no clock wire is an UnconnectedPin error", () => {
+    const pins = ramPins();
+    const ram = piece({ type: "ram", wordWidth: BYTE, size: 16, words: [] });
+    const wires = [
+      wire(end(pins.piece("A")), end(ram, MEMORY_PIN.address), NIBBLE),
+      wire(end(pins.piece("D")), end(ram, MEMORY_PIN.dataIn), BYTE),
+      wire(end(pins.piece("W")), end(ram, MEMORY_PIN.write)),
+      wire(end(ram, MEMORY_PIN.dataOut), end(pins.piece("Q")), BYTE),
+    ];
+    const { host, project } = single({ pins, parts: [ram], wires });
+    expect(errorOf(project, host.id)).toMatchObject({
+      type: "UnconnectedPin",
+      pin: MEMORY_PIN.clock,
+    });
+  });
+
+  it("probing the data out pin lists each memory bit once", () => {
+    const { host, project } = ramChip();
+    const flat = toNetlistSource(project, host.id);
+    const probed = flat.ok ? withProbes(flat.value) : undefined;
+    const memoryOutputs = probed?.source.outputs.filter((ref) => ref.kind === "memory");
+    expect(memoryOutputs).toHaveLength(BYTE);
   });
 });
