@@ -2,7 +2,8 @@ import type { Locator, Page } from "@playwright/test";
 
 import { expect, output, PROJECT_URL, test } from "./support";
 
-const MAX_TABS = 30;
+/** The Structure view, which holds the switches, follows the editor panels. Each panel adds Tab stops, so keep headroom. */
+const MAX_TABS = 40;
 
 /** The accessible text of the focused control: a button's label or a switch's `<label>`. */
 const focusedName = (page: Page) =>
