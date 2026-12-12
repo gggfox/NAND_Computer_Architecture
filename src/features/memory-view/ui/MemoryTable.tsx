@@ -9,7 +9,9 @@ import { ValueCell } from "./ValueCell";
 
 import styles from "./MemoryView.module.css";
 
-export type MemoryTableProps = Omit<MemoryViewProps, "onClose"> & { readonly page: number };
+export type MemoryTableProps = Omit<MemoryViewProps, "onClose" | "onLoadWords"> & {
+  readonly page: number;
+};
 
 const markOf = (
   address: number,

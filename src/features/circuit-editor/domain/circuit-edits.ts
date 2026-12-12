@@ -1,6 +1,7 @@
 import { canPlace, findChip, replaceChip } from "~/features/projects";
 import type { Circuit, Project } from "~/features/projects";
 import { createMemory } from "~/features/simulation";
+import type { MemoryWord } from "~/features/simulation";
 import type { ChipId, InstanceId } from "~/shared/ids";
 import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
@@ -116,31 +117,58 @@ export const moveWaypoint: Edit<"moveWaypoint"> = (project, action) =>
       : err({ type: "WireNotFound", wireId: action.wireId }),
   );
 
+const memoryKindOf = (circuit: Circuit, instanceId: InstanceId) => {
+  const kind = circuit.instances.find((item) => item.id === instanceId)?.kind;
+  return kind?.type === "ram" || kind?.type === "rom" ? kind : undefined;
+};
+
+interface MemoryChange {
+  readonly instanceId: InstanceId;
+  readonly changes: readonly MemoryWord[];
+  readonly start: "saved" | "empty";
+}
+
+const changeMemory = (circuit: Circuit, change: MemoryChange): Result<Circuit, EditorError> => {
+  const kind = memoryKindOf(circuit, change.instanceId);
+  if (kind === undefined) {
+    return err({ type: "InstanceNotFound", instanceId: change.instanceId });
+  }
+  const spec = { kind: kind.type, wordWidth: kind.wordWidth, size: kind.size };
+  const memory = createMemory(spec, change.start === "saved" ? kind.words : []);
+  const refused = change.changes.find(
+    (word) => !memory.ok || !memory.value.poke(word.address, word.value).ok,
+  );
+  if (!memory.ok || refused !== undefined) {
+    return err({
+      type: "InvalidMemoryWord",
+      address: refused?.address ?? 0,
+      value: refused?.value ?? 0,
+    });
+  }
+  const words = memory.value.changedWords();
+  return ok({
+    ...circuit,
+    instances: circuit.instances.map((item) =>
+      item.id === change.instanceId ? { ...item, kind: { ...kind, words } } : item,
+    ),
+  });
+};
+
 /** Sets one word of a RAM or ROM part. The part keeps only the words that are not 0. */
 export const setMemoryWord: Edit<"setMemoryWord"> = (project, action) =>
-  editDraft(project, action.chipId, (circuit) => {
-    const target = circuit.instances.find((item) => item.id === action.instanceId);
-    const { kind } = target ?? {};
-    if (target === undefined || (kind?.type !== "ram" && kind?.type !== "rom")) {
-      return err({ type: "InstanceNotFound", instanceId: action.instanceId });
-    }
-    const memory = createMemory(
-      { kind: kind.type, wordWidth: kind.wordWidth, size: kind.size },
-      kind.words,
-    );
-    const invalid: EditorError = {
-      type: "InvalidMemoryWord",
-      address: action.address,
-      value: action.value,
-    };
-    if (!memory.ok || !memory.value.poke(action.address, action.value).ok) {
-      return err(invalid);
-    }
-    const words = memory.value.changedWords();
-    return ok({
-      ...circuit,
-      instances: circuit.instances.map((item) =>
-        item.id === action.instanceId ? { ...item, kind: { ...kind, words } } : item,
-      ),
-    });
-  });
+  editDraft(project, action.chipId, (circuit) =>
+    changeMemory(circuit, {
+      instanceId: action.instanceId,
+      changes: [{ address: action.address, value: action.value }],
+      start: "saved",
+    }),
+  );
+
+export const loadMemoryWords: Edit<"loadMemoryWords"> = (project, action) =>
+  editDraft(project, action.chipId, (circuit) =>
+    changeMemory(circuit, {
+      instanceId: action.instanceId,
+      changes: action.words,
+      start: "empty",
+    }),
+  );

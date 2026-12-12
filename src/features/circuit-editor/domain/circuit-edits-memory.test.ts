@@ -4,7 +4,7 @@ import { piece } from "~/features/projects";
 import type { Project } from "~/features/projects";
 import type { ChipId, InstanceId } from "~/shared/ids";
 
-import { placeChip, setMemoryWord } from "./circuit-edits";
+import { loadMemoryWords, placeChip, setMemoryWord } from "./circuit-edits";
 import { draftOf, nandPiece, twoChips } from "./circuit-edits.fixtures";
 
 interface Word {
@@ -85,5 +85,44 @@ describe("setMemoryWord, refusals", () => {
       value: 1,
     });
     expect(result).toEqual({ ok: false, error: { type: "InstanceNotFound", instanceId: nand.id } });
+  });
+});
+
+describe("loadMemoryWords", () => {
+  it("replaces every saved word and clears the others", () => {
+    const part = ramPiece([
+      { address: 1, value: 7 },
+      { address: 9, value: 9 },
+    ]);
+    const { project, chipId } = withPart(part);
+    const result = loadMemoryWords(project, {
+      type: "loadMemoryWords",
+      chipId,
+      instanceId: part.id,
+      words: [
+        { address: 4, value: 0xaa },
+        { address: 0, value: 1 },
+      ],
+    });
+    assert(result.ok);
+    expect(ramWords(result.value, chipId, part.id)).toEqual([
+      { address: 0, value: 1 },
+      { address: 4, value: 0xaa },
+    ]);
+  });
+
+  it("refuses a word that does not fit and keeps the project", () => {
+    const part = ramPiece();
+    const { project, chipId } = withPart(part);
+    const result = loadMemoryWords(project, {
+      type: "loadMemoryWords",
+      chipId,
+      instanceId: part.id,
+      words: [{ address: 0, value: 0x1_00 }],
+    });
+    expect(result).toEqual({
+      ok: false,
+      error: { type: "InvalidMemoryWord", address: 0, value: 0x1_00 },
+    });
   });
 });
