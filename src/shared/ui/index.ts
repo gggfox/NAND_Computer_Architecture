@@ -16,6 +16,7 @@ export { SearchList, type ListSection } from "./SearchList";
 export { SegmentedControl, type SegmentOption } from "./SegmentedControl";
 export { SwatchPicker, type Swatch } from "./SwatchPicker";
 export { TextInput } from "./TextInput";
+export { TextArea } from "./TextArea";
 export { NumberField } from "./NumberField";
 export { ReorderList } from "./ReorderList";
 export { Sheet } from "./Sheet";

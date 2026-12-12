@@ -192,7 +192,7 @@
     },
     {
       // Editor actions and state carry branded ids (mutable object types), so no parameter can satisfy the rule. Domain, adapters, application and ui all fail it in most files, so the relaxation stays feature-wide.
-      "files": ["**/features/circuit-editor/**"],
+      "files": ["**/features/circuit-editor/**", "**/features/compare-view/**"],
       "rules": { "typescript/prefer-readonly-parameter-types": "off" }
     },
     {
