@@ -101,6 +101,11 @@ const CLOCK_NAND = {
   outputs: [{ kind: "nand", index: 0 }],
 };
 
+const advance = (session: ReturnType<typeof createEngineSession>, elapsedMs: number) => {
+  session.advance(elapsedMs);
+  return session.work(Number.POSITIVE_INFINITY).at(-1);
+};
+
 const loadedClockSession = () => {
   const session = createEngineSession();
   session.handle({ type: "load", seed: 1, source: CLOCK_NAND });
@@ -128,13 +133,13 @@ describe("createEngineSession clock", () => {
 
   test("advance runs due steps only while playing", () => {
     const session = loadedClockSession();
-    expect(session.advance(1000)).toBeUndefined();
+    expect(advance(session, 1000)).toBeUndefined();
     expect(session.handle({ type: "play" })).toMatchObject({ clock: 0, running: true });
-    expect(session.advance(250)).toMatchObject({ clock: 1, running: true, outputs: [0] });
-    expect(session.advance(750)).toMatchObject({ clock: 0, running: true, outputs: [1] });
-    expect(session.advance(100)).toBeUndefined();
+    expect(advance(session, 250)).toMatchObject({ clock: 1, running: true, outputs: [0] });
+    expect(advance(session, 750)).toMatchObject({ clock: 0, running: true, outputs: [1] });
+    expect(advance(session, 100)).toBeUndefined();
     expect(session.handle({ type: "pause" })).toMatchObject({ clock: 0, running: false });
-    expect(session.advance(1000)).toBeUndefined();
+    expect(advance(session, 1000)).toBeUndefined();
   });
 
   test("setSpeed changes how many steps are due", () => {
@@ -144,7 +149,7 @@ describe("createEngineSession clock", () => {
       running: false,
     });
     session.handle({ type: "play" });
-    expect(session.advance(100)).toMatchObject({ clock: 1 });
+    expect(advance(session, 100)).toMatchObject({ clock: 1 });
   });
 });
 
@@ -154,16 +159,16 @@ describe("createEngineSession clock across loads", () => {
     session.handle({ type: "setSpeed", stepsPerSecond: 10 });
     session.handle({ type: "play" });
     // 1.5 steps are due: one runs, half a step is carried.
-    expect(session.advance(150)).toMatchObject({ clock: 1 });
+    expect(advance(session, 150)).toMatchObject({ clock: 1 });
     expect(session.handle({ type: "load", seed: 1, source: CLOCK_NAND })).toMatchObject({
       clock: 0,
       running: true,
       outputs: [1],
     });
     // The carry was reset, so half a step is not enough.
-    expect(session.advance(50)).toBeUndefined();
+    expect(advance(session, 50)).toBeUndefined();
     // 10/s survived: 0.5 + 1 steps are due (at the default 4/s only 0.6 would be).
-    expect(session.advance(100)).toMatchObject({ clock: 1, running: true, outputs: [0] });
+    expect(advance(session, 100)).toMatchObject({ clock: 1, running: true, outputs: [0] });
   });
 
   test("controls and advance before a load are BadMessage / undefined", () => {
@@ -176,7 +181,7 @@ describe("createEngineSession clock across loads", () => {
     ]) {
       expect(session.handle(message)).toEqual({ type: "error", error: { type: "BadMessage" } });
     }
-    expect(session.advance(1000)).toBeUndefined();
+    expect(advance(session, 1000)).toBeUndefined();
   });
 
   test("a failed reload stops advancing until the next good load", () => {
@@ -184,7 +189,7 @@ describe("createEngineSession clock across loads", () => {
     session.handle({ type: "play" });
     const bad = { ...CLOCK_NAND, outputs: [{ kind: "nand", index: 5 }] };
     expect(session.handle({ type: "load", seed: 1, source: bad })).toMatchObject({ type: "error" });
-    expect(session.advance(1000)).toBeUndefined();
+    expect(advance(session, 1000)).toBeUndefined();
     expect(session.handle({ type: "step" })).toEqual({
       type: "error",
       error: { type: "BadMessage" },
@@ -235,9 +240,9 @@ const stripRunning = (reply: unknown): unknown => {
 
 describe("clock determinism", () => {
   test("same seed and step count give the same state regardless of batching", () => {
-    const oneBatch = playingLatch().advance(900);
+    const oneBatch = advance(playingLatch(), 900);
     const manyBatches = playingLatch();
-    const batched = repeat(9, () => manyBatches.advance(100));
+    const batched = repeat(9, () => advance(manyBatches, 100));
     const stepping = loadLatch(7);
     const stepped = repeat(9, () => stepping.handle({ type: "step" }));
 

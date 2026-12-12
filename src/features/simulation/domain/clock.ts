@@ -6,6 +6,9 @@ export const DEFAULT_STEPS_PER_SECOND = 4;
 /** The worker runs due steps in batches this many milliseconds apart. */
 export const CLOCK_BATCH_MS = 16;
 
+/** One worker slice runs at most this many milliseconds before it looks at its message queue. */
+export const SLICE_MS = 8;
+
 /** A batch runs at most this many steps; any excess is dropped so a stalled tab cannot pile up work. */
 export const MAX_STEPS_PER_BATCH = 64;
 
