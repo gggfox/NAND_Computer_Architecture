@@ -14,6 +14,8 @@ const MESSAGES: Messages = {
     m.editor_error_instance_not_found({ instanceId: failure.instanceId }),
   DuplicateInstance: (failure) =>
     m.editor_error_duplicate_instance({ instanceId: failure.instanceId }),
+  InvalidMemoryWord: (failure) =>
+    m.editor_error_invalid_memory_word({ address: failure.address, value: failure.value }),
   WireNotFound: (failure) => m.editor_error_wire_not_found({ wireId: failure.wireId }),
   DuplicateWire: (failure) => m.editor_error_duplicate_wire({ wireId: failure.wireId }),
   InvalidEndpoint: () => m.editor_error_invalid_endpoint(),

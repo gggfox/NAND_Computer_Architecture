@@ -236,9 +236,15 @@ export const fingerDrag = (from: Point, to: Point): readonly TouchStep[] => [
 
 /** Only what the specs read from an exported project file. */
 const PointSchema = z.object({ x: z.number(), y: z.number() });
+const WordSchema = z.object({ address: z.number(), value: z.number() });
+const KindSchema = z.object({
+  type: z.string(),
+  pinId: z.string().optional(),
+  words: z.array(WordSchema).optional(),
+});
 const InstanceSchema = z.object({
   id: z.string(),
-  kind: z.object({ type: z.string(), pinId: z.string().optional() }),
+  kind: KindSchema,
   position: PointSchema,
 });
 const PinRefSchema = z.object({

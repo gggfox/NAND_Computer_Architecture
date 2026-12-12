@@ -19,7 +19,7 @@ export type OverlayDialog = ChipDialog | { readonly kind: "wireColor"; readonly 
 type ChipMenu = Extract<Menu, { kind: "chip" }>;
 
 /** Delete for every part; the chip-definition actions only for custom chips (spec §5.1). */
-const entriesFor = (custom: boolean): readonly MenuEntry[] => [
+const entriesFor = (custom: boolean, memory: boolean): readonly MenuEntry[] => [
   { id: "delete", label: m.chip_menu_delete() },
   { id: "duplicate", label: m.chip_menu_duplicate() },
   { id: "array", label: m.chip_menu_array() },
@@ -30,16 +30,19 @@ const entriesFor = (custom: boolean): readonly MenuEntry[] => [
         { id: "lookInside", label: m.chip_menu_look_inside() },
       ]
     : []),
+  ...(memory ? [{ id: "viewMemory", label: m.chip_menu_view_memory() }] : []),
 ];
+
+const instanceOf = (session: EditorSession, menu: ChipMenu) =>
+  session.interaction
+    .sceneOf(session.editor.getState())
+    .circuit.instances.find((item) => item.id === menu.instanceId);
 
 /** The chip definition behind a menu's instance, when it is a custom chip. */
 const customChipOf = (session: EditorSession, menu: ChipMenu) => {
-  const editor = session.editor.getState();
-  const instance = session.interaction
-    .sceneOf(editor)
-    .circuit.instances.find((item) => item.id === menu.instanceId);
+  const instance = instanceOf(session, menu);
   return instance?.kind.type === "custom"
-    ? findChip(editor.history.present, instance.kind.chipId)
+    ? findChip(session.editor.getState().history.present, instance.kind.chipId)
     : undefined;
 };
 
@@ -53,6 +56,7 @@ function ChipMenuOverlay({
   readonly onDialog: (dialog: ChipDialog) => void;
 }): ReactNode {
   const chip = customChipOf(session, menu);
+  const kind = instanceOf(session, menu)?.kind.type;
   const { send } = session.interaction.store.getState();
   // The menu may already be closed by its action; escaping then would clear the selection.
   const closeMenu = (): void => {
@@ -69,6 +73,8 @@ function ChipMenuOverlay({
       send({ type: "command", command: { type: "duplicate" } });
     } else if (id === "array") {
       send({ type: "command", command: { type: "showArray" } });
+    } else if (id === "viewMemory") {
+      send({ type: "command", command: { type: "openMemory", instanceId: menu.instanceId } });
     } else if (chip !== undefined && id === "rename") {
       onDialog({ kind: "rename", chipId: chip.id, name: chip.name });
     } else if (chip !== undefined && id === "recolor") {
@@ -81,7 +87,7 @@ function ChipMenuOverlay({
     <PointMenu
       label={m.chip_menu_label()}
       point={menu.screen}
-      entries={entriesFor(chip !== undefined)}
+      entries={entriesFor(chip !== undefined, kind === "ram" || kind === "rom")}
       onAction={onAction}
       onClose={closeMenu}
     />

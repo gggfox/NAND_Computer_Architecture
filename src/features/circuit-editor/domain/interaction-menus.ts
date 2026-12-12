@@ -12,6 +12,7 @@ import type {
   Menu,
 } from "./interaction";
 import { enterBends } from "./interaction-bends";
+import { MEMORY_COMMANDS } from "./interaction-memory";
 import { WIRE_KEY_COMMANDS } from "./interaction-wire-keys";
 import { arm } from "./interaction-wiring";
 import { selectWire } from "./selection";
@@ -128,11 +129,19 @@ type Of<Type extends InteractionCommand["type"]> = Extract<InteractionCommand, {
 
 type MenuHandlers = {
   readonly [
-    Type in "recolorSelection" | "rerouteWire" | "tidyWires" | "branch" | "editBends" | "nextWire"
+    Type in
+      | "recolorSelection"
+      | "rerouteWire"
+      | "tidyWires"
+      | "branch"
+      | "editBends"
+      | "nextWire"
+      | "openMemory"
+      | "closeMemory"
   ]: (state: InteractionState, command: Of<Type>, context: InteractionContext) => Interpreted;
 };
 
-/** The wire and canvas menu commands, and `n` to reach a wire's menu, for the command table. */
+/** The wire and canvas menu commands, `n` to reach a wire's menu, and the memory view, for the command table. */
 export const MENU_COMMANDS: MenuHandlers = {
   recolorSelection: (state, command, context) => recolorSelection(state, command.color, context),
   rerouteWire: (state, command, context) => reroute(state, [command.wireId], context),
@@ -140,4 +149,5 @@ export const MENU_COMMANDS: MenuHandlers = {
   branch: (state, command, context) => branch(state, command.wireId, context),
   editBends: (state, command, context) => editBends(state, command.wireId, context),
   ...WIRE_KEY_COMMANDS,
+  ...MEMORY_COMMANDS,
 };

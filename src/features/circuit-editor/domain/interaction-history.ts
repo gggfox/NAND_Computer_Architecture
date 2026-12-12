@@ -39,6 +39,10 @@ const menuThere = (menu: Menu | undefined, present: Present): boolean => {
   }
 };
 
+/** The memory view outlives an edit while its part does. */
+const memoryAfter = (memory: InstanceId | undefined, present: Present) =>
+  memory !== undefined && present.instances.has(memory) ? { memory } : {};
+
 /** The armed pin with its legal targets recomputed, or nothing when its chip is gone. */
 const rearmed = (armed: Armed | undefined, scene: Scene): Partial<InteractionState> =>
   armed === undefined || !scene.circuit.instances.some((item) => item.id === armed.end.instanceId)
@@ -96,6 +100,7 @@ export const afterHistory = (state: InteractionState, scene: Scene): Interaction
     menu,
     card,
     renaming,
+    memory,
     hover: _hover,
     armed: _armed,
     bitPick: _pick,
@@ -116,6 +121,7 @@ export const afterHistory = (state: InteractionState, scene: Scene): Interaction
     ...(menuThere(menu, present) ? { menu } : {}),
     ...(stillThere(card, present.instances) === undefined ? {} : { card }),
     ...(stillThere(renaming, present.instances) === undefined ? {} : { renaming }),
+    ...memoryAfter(memory, present),
     ...wiringAfter(state, scene, present),
     ...dragAfter(state, present),
   };

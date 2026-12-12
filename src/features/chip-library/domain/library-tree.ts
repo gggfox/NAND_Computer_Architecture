@@ -3,6 +3,7 @@ import { partName } from "~/features/circuit-editor";
 import type { PlaceableKind } from "~/features/circuit-editor";
 import { EMPTY_CIRCUIT, canPlace, unsavedState } from "~/features/projects";
 import type { Folder, PlaceError, Project, UnsavedState } from "~/features/projects";
+import { DEFAULT_WORD_WIDTH, MAX_RAM_WORDS, MAX_ROM_WORDS } from "~/features/simulation";
 import { groupBy } from "~/shared/group-by";
 import type { ChipId, FolderId } from "~/shared/ids";
 import type { Result } from "~/shared/result";
@@ -61,13 +62,25 @@ const BUILTIN_KINDS: readonly (readonly [string, PlaceableKind])[] = [
   ["merge-16", { type: "merge", width: 16 }],
 ];
 
+/** The default RAM and ROM rows: the largest size of each, 16-bit words (ADR 58). */
+const MEMORY_KINDS: readonly (readonly [string, PlaceableKind])[] = [
+  ["ram", { type: "ram", wordWidth: DEFAULT_WORD_WIDTH, size: MAX_RAM_WORDS, words: [] }],
+  ["rom", { type: "rom", wordWidth: DEFAULT_WORD_WIDTH, size: MAX_ROM_WORDS, words: [] }],
+];
+
+/**
+ * The one check that shows the built-in RAM and ROM rows. ADR 58 locks them until the user passes
+ * the memory test (#130). That issue returns `[]` here while the project has no unlock.
+ */
+const memoryKinds = (_project: Project): typeof MEMORY_KINDS => MEMORY_KINDS;
+
 const byName = (left: { readonly name: string }, right: { readonly name: string }): number =>
   left.name.localeCompare(right.name, undefined, { sensitivity: "base", numeric: true });
 
 const builtins = (project: Project): LibraryNode => ({
   type: "builtins",
   key: BUILTIN_KEY,
-  children: BUILTIN_KINDS.map(([id, kind]) => ({
+  children: [...BUILTIN_KINDS, ...memoryKinds(project)].map(([id, kind]) => ({
     type: "part",
     key: `${BUILTIN_KEY}:${id}`,
     kind,

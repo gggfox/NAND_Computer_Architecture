@@ -1,5 +1,6 @@
 import { canPlace, findChip, replaceChip } from "~/features/projects";
 import type { Circuit, Project } from "~/features/projects";
+import { createMemory } from "~/features/simulation";
 import type { ChipId, InstanceId } from "~/shared/ids";
 import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
@@ -114,3 +115,32 @@ export const moveWaypoint: Edit<"moveWaypoint"> = (project, action) =>
         })
       : err({ type: "WireNotFound", wireId: action.wireId }),
   );
+
+/** Sets one word of a RAM or ROM part. The part keeps only the words that are not 0. */
+export const setMemoryWord: Edit<"setMemoryWord"> = (project, action) =>
+  editDraft(project, action.chipId, (circuit) => {
+    const target = circuit.instances.find((item) => item.id === action.instanceId);
+    const { kind } = target ?? {};
+    if (target === undefined || (kind?.type !== "ram" && kind?.type !== "rom")) {
+      return err({ type: "InstanceNotFound", instanceId: action.instanceId });
+    }
+    const memory = createMemory(
+      { kind: kind.type, wordWidth: kind.wordWidth, size: kind.size },
+      kind.words,
+    );
+    const invalid: EditorError = {
+      type: "InvalidMemoryWord",
+      address: action.address,
+      value: action.value,
+    };
+    if (!memory.ok || !memory.value.poke(action.address, action.value).ok) {
+      return err(invalid);
+    }
+    const words = memory.value.changedWords();
+    return ok({
+      ...circuit,
+      instances: circuit.instances.map((item) =>
+        item.id === action.instanceId ? { ...item, kind: { ...kind, words } } : item,
+      ),
+    });
+  });

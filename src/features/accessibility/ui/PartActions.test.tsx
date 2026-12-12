@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { structureOf } from "~/features/circuit-editor";
 import type { EditorSession, PartEntry } from "~/features/circuit-editor";
+import { piece } from "~/features/projects";
 import { newChipId } from "~/shared/ids";
 import type { InstanceId } from "~/shared/ids";
 
@@ -53,6 +54,11 @@ describe("partEntries", () => {
     expect(ids).toEqual(expect.arrayContaining(["rename", "recolor", "lookInside"]));
     expect(partEntries(false).map((entry) => entry.id)).not.toContain("rename");
   });
+
+  it("adds View memory only for a RAM or ROM part", () => {
+    expect(partEntries(false, true).map((entry) => entry.id)).toContain("viewMemory");
+    expect(partEntries(false).map((entry) => entry.id)).not.toContain("viewMemory");
+  });
 });
 
 describe("runPartAction", () => {
@@ -83,6 +89,21 @@ describe("runPartAction", () => {
     const after = positionOf(session, nand.instanceId);
     expect(after?.x).toBe((before?.x ?? 0) + dx);
     expect(after?.y).toBe((before?.y ?? 0) + dy);
+  });
+});
+
+describe("runPartAction, View memory", () => {
+  it("opens the memory view of a RAM part and marks the part as a memory", () => {
+    const session = setup();
+    const { chipId } = session.editor.getState();
+    const ram = piece({ type: "ram", wordWidth: 16, size: 64, words: [] }, { x: 400, y: 200 });
+    session.editor.getState().dispatch({ type: "placeChip", chipId, instance: ram });
+    const part = partsOf(session).find((item) => item.instanceId === ram.id);
+    expect(part?.memory).toBe(true);
+    if (part !== undefined) {
+      runPartAction(session, part, "viewMemory");
+    }
+    expect(session.interaction.store.getState().memory).toBe(ram.id);
   });
 });
 

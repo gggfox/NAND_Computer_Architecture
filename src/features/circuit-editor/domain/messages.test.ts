@@ -42,6 +42,7 @@ describe("editorErrorMessage", () => {
     const errors: readonly EditorError[] = [
       { type: "InstanceNotFound", instanceId },
       { type: "DuplicateInstance", instanceId },
+      { type: "InvalidMemoryWord", address: 3, value: 300 },
       { type: "WireNotFound", wireId },
       { type: "DuplicateWire", wireId },
       { type: "ChipNotFound", chipId },
