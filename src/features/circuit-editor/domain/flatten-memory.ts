@@ -45,12 +45,13 @@ export const resolveMemory = (sinkOf: SinkOf, entry: MemoryEntry): Outcome<Memor
     }
     wires.set(pin.number, bits.value);
   }
+  const bitsOf = (pin: number): readonly SignalRef[] => wires.get(pin) ?? [];
   return ok({
     spec: { kind: kind.type, wordWidth: kind.wordWidth, size: kind.size },
     words: kind.words,
-    address: wires.get(MEMORY_PIN.address) ?? [],
-    dataIn: wires.get(MEMORY_PIN.dataIn) ?? [],
-    write: wires.get(MEMORY_PIN.write)?.[0],
-    clock: wires.get(MEMORY_PIN.clock)?.[0],
+    address: bitsOf(MEMORY_PIN.address),
+    dataIn: bitsOf(MEMORY_PIN.dataIn),
+    write: bitsOf(MEMORY_PIN.write)[0],
+    clock: bitsOf(MEMORY_PIN.clock)[0],
   });
 };
