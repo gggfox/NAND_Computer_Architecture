@@ -19,6 +19,8 @@ import {
   useSessionErrors,
 } from "~/features/circuit-editor";
 import type { Camera, EditorSearch, EditorSession } from "~/features/circuit-editor";
+import { DebugPanel } from "~/features/debug-panel";
+import { hackIsa } from "~/features/isa";
 import {
   getAppProjectRepository,
   persistenceErrorMessage,
@@ -71,6 +73,9 @@ export const Route = createFileRoute("/projects/$projectId")({
 function Pending(): ReactNode {
   return <main aria-busy="true" />;
 }
+
+/** Named probes are tagged in #138; until then no chip carries a name and the panel lists them as missing. */
+const NO_PROBES: ReadonlyMap<string, number> = new Map();
 
 function BackLink(): ReactNode {
   return <Link to="/">{m.back_to_projects()}</Link>;
@@ -185,6 +190,7 @@ function Editor({ project }: EditorProps): ReactNode {
   const panel = (
     <>
       <PinsPanel session={session} />
+      <DebugPanel isa={hackIsa} probes={NO_PROBES} />
       <StructureView session={session} />
     </>
   );

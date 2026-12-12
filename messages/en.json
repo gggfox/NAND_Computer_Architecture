@@ -472,5 +472,16 @@
   "memory_test_phase_read": "read back",
   "memory_test_phase_no_load": "write without load",
   "memory_test_phase_neighbour": "write beside other words",
-  "memory_locked_hint": "Locked. Build a RAM8 or a RAM64 from NAND and pass the memory test to unlock this part."
+  "memory_locked_hint": "Locked. Build a RAM8 or a RAM64 from NAND and pass the memory test to unlock this part.",
+  "debug_title": "Debug panel",
+  "debug_show": "Show debug panel",
+  "debug_hide": "Hide debug panel",
+  "debug_registers_title": "Registers of {isa}",
+  "debug_column_register": "Register",
+  "debug_column_hex": "Hex",
+  "debug_column_decimal": "Decimal",
+  "debug_not_tagged": "not tagged",
+  "debug_missing_probes": "Tag a chip with each of these probe names: {names}.",
+  "debug_memory_title": "Memory",
+  "debug_no_memory": "No memory to show. Place a RAM part in the open chip."
 }
