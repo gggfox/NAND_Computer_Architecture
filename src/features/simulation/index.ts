@@ -30,3 +30,18 @@ export {
   type FromEngine,
   type ToEngine,
 } from "./domain/protocol";
+export {
+  createMemory,
+  DEFAULT_WORD_WIDTH,
+  MAX_RAM_WORDS,
+  MAX_ROM_WORDS,
+  validateMemorySpec,
+  WORD_WIDTHS,
+  type Memory,
+  type MemoryError,
+  type MemoryKind,
+  type MemoryPins,
+  type MemorySpec,
+  type MemoryWord,
+  type WordWidth,
+} from "./domain/memory";
