@@ -72,3 +72,7 @@ Terms used across code, issues and docs. Use these names; avoid the listed synon
 - **Memory test**: the app's fixed test of a small RAM chip. It writes and reads words and checks the outputs. A pass gives the memory unlock.
 - **Memory view**: the dialog that a double-click on a built-in memory part opens. It is an editable hex table of address and value, and it marks the last read and the last write. _Avoid_: hex editor, memory dump.
 - **Load hex file**: the button in a ROM's memory view that fills the ROM from a hex file (#39).
+- **Isa**: one instruction set, as a module behind the `Isa` interface. The interface gives the word width, the registers, the probe names, `assemble`, the reference emulator `step` and `disassemble`. The simulation engine does not know any Isa. _Avoid_: architecture, CPU type.
+- **Hack**: the Nand2Tetris Isa and the first one in the app. 16-bit words, registers A and D, and a program counter. Its assembly syntax is the course syntax.
+- **Reference emulator**: the pure `step(state)` function of an Isa. It runs the same program as the user's CPU, so the app can compare the two. _Avoid_: golden model, simulator.
+- **Probe (CPU)**: a chip in the user's CPU that the user tags with a name the Isa needs, such as A, D or PC. The app compares its value with the reference emulator after each instruction. Not the same as a probe of the engine, which reports signal levels.
