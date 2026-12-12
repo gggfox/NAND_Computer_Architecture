@@ -1,52 +1,54 @@
-import { err } from "~/shared/result";
-import type { Result } from "~/shared/result";
-
-import { DEFAULT_STEPS_PER_SECOND, stepsDue } from "./clock";
 import { createEngine } from "./engine";
 import type { Engine } from "./engine";
 import { compileNetlist } from "./netlist";
 import type { Netlist } from "./netlist";
-import { exceedsWorkBudget, ToEngineSchema } from "./protocol";
+import { ToEngineSchema } from "./protocol";
 import type { FromEngine, ToEngine } from "./protocol";
-
-type EngineError = Extract<FromEngine, { type: "error" }>["error"];
+import { createRunClock } from "./run-clock";
+import type { RunClock } from "./run-clock";
+import { createTaskQueue, finished } from "./task-queue";
+import type { TaskBody } from "./task-queue";
 
 /** Tick budget for the settle that follows every `load`, `setInput` and clock step. */
 export const SETTLE_TICKS = 1000;
 
+/** Gate evaluations between two clock reads inside one settle; about 1 ms of work. */
+export const CHECK_WORK = 250_000;
+
 const BAD_MESSAGE: FromEngine = { type: "error", error: { type: "BadMessage" } };
-const WORK_BUDGET_EXCEEDED: FromEngine = { type: "error", error: { type: "WorkBudgetExceeded" } };
+
+export interface SessionOptions {
+  /** Milliseconds from any fixed origin; the worker passes `performance.now`. */
+  readonly now?: () => number;
+}
 
 export interface EngineSession {
-  /** Validates one untrusted message, applies it and returns the reply. */
-  readonly handle: (raw: unknown) => FromEngine;
+  /** Validates one untrusted message and queues it. Replies come from `work`, in message order. */
+  readonly submit: (raw: unknown) => void;
   /**
-   * Runs the clock steps due after `elapsedMs` of wall-clock time (supplied by the worker).
-   * Returns `undefined` when not running, not loaded, or no step is due.
+   * Queues the clock steps due after `elapsedMs` of wall-clock time (supplied by the worker).
+   * Queues nothing when not running, not loaded, no step is due, or earlier work is still queued.
    */
-  readonly advance: (elapsedMs: number) => FromEngine | undefined;
+  readonly advance: (elapsedMs: number) => void;
+  /**
+   * Runs queued work until it is done or `sliceMs` has passed, and returns the replies finished
+   * in this call. A task stops at the next check point after the deadline, so one call overruns
+   * `sliceMs` by at most about `CHECK_WORK` gate evaluations.
+   */
+  readonly work: (sliceMs: number) => readonly FromEngine[];
+  readonly pending: () => boolean;
+  /** Queues one message and runs all queued work; returns the last reply. For tests and callers that do not slice. */
+  readonly handle: (raw: unknown) => FromEngine;
 }
 
 /** One loaded netlist: its engine plus the clock level and last settle result. */
 interface LoadedNetlist {
-  readonly setInput: (index: number, value: 0 | 1) => void;
-  readonly settle: (maxTicks: number) => void;
+  readonly setInput: (index: number, value: 0 | 1) => Generator<undefined>;
+  readonly settle: (maxTicks: number) => Generator<undefined>;
   /** One step is half a clock cycle: toggle the clock, then settle. */
-  readonly runSteps: (count: number) => void;
+  readonly runSteps: (count: number) => Generator<undefined>;
   readonly snapshot: (running: boolean) => FromEngine;
   readonly inputCount: number;
-  /** True when settling `maxTicks` ticks would be more work than the budget allows. */
-  readonly overBudget: (maxTicks: number) => boolean;
-}
-
-/** Run state that outlives a reload, so a reload while playing keeps playing at the same speed. */
-interface RunClock {
-  readonly running: () => boolean;
-  readonly setRunning: (running: boolean) => void;
-  readonly setSpeed: (stepsPerSecond: number) => void;
-  readonly resetCarry: () => void;
-  /** Whole steps due after `elapsedMs`; always 0 while paused. */
-  readonly due: (elapsedMs: number) => number;
 }
 
 type LoadMessage = Extract<ToEngine, { type: "load" }>;
@@ -60,24 +62,36 @@ const loadNetlist = (
 ): LoadedNetlist => {
   let clock: 0 | 1 = 0;
   let stable = true;
-  const settle = (maxTicks: number): void => {
-    ({ stable } = engine.runUntilStable(maxTicks));
-  };
+  const ticksPerCheck = Math.max(1, Math.floor(CHECK_WORK / Math.max(1, nandCount)));
+  function* settle(maxTicks: number): Generator<undefined> {
+    let left = maxTicks;
+    while (left > 0) {
+      const result = engine.runUntilStable(Math.min(ticksPerCheck, left));
+      ({ stable } = result);
+      left -= result.ticks;
+      if (result.stable) {
+        return;
+      }
+      if (left > 0) {
+        yield;
+      }
+    }
+  }
   return {
-    setInput: (index, value) => {
+    setInput: function* setInput(index, value) {
       engine.setInput(index, value);
-      settle(SETTLE_TICKS);
+      yield* settle(SETTLE_TICKS);
     },
     settle,
-    runSteps: (count) => {
+    runSteps: function* runSteps(count) {
       for (let step = 0; step < count; step += 1) {
         clock = clock === 0 ? 1 : 0;
         engine.setClock(clock);
-        settle(SETTLE_TICKS);
+        yield* settle(SETTLE_TICKS);
+        yield;
       }
     },
     inputCount,
-    overBudget: (maxTicks) => exceedsWorkBudget(maxTicks, nandCount),
     snapshot: (running) => ({
       type: "state",
       tick: engine.tickCount,
@@ -89,45 +103,23 @@ const loadNetlist = (
   };
 };
 
-const createRunClock = (): RunClock => {
-  let running = false;
-  let stepsPerSecond = DEFAULT_STEPS_PER_SECOND;
-  let carrySteps = 0;
-  return {
-    running: () => running,
-    setRunning: (next) => {
-      running = next;
-    },
-    setSpeed: (next) => {
-      stepsPerSecond = next;
-    },
-    resetCarry: () => {
-      carrySteps = 0;
-    },
-    due: (elapsedMs) => {
-      if (!running) {
-        return 0;
-      }
-      const due = stepsDue(carrySteps, elapsedMs, stepsPerSecond);
-      ({ carrySteps } = due);
-      return due.steps;
-    },
-  };
-};
-
 /** Applies a non-`load` message to a loaded netlist. */
-const control = (loaded: LoadedNetlist, run: RunClock, message: ControlMessage): void => {
+function* control(
+  loaded: LoadedNetlist,
+  run: RunClock,
+  message: ControlMessage,
+): Generator<undefined> {
   switch (message.type) {
     case "setInput": {
-      loaded.setInput(message.index, message.value);
+      yield* loaded.setInput(message.index, message.value);
       return;
     }
     case "settle": {
-      loaded.settle(message.maxTicks);
+      yield* loaded.settle(message.maxTicks);
       return;
     }
     case "step": {
-      loaded.runSteps(1);
+      yield* loaded.runSteps(1);
       return;
     }
     case "setSpeed": {
@@ -139,71 +131,95 @@ const control = (loaded: LoadedNetlist, run: RunClock, message: ControlMessage):
       run.setRunning(message.type === "play");
     }
   }
-};
+}
 
-const advanceLoaded = (
-  loaded: LoadedNetlist,
-  run: RunClock,
-  elapsedMs: number,
-): FromEngine | undefined => {
-  const steps = run.due(elapsedMs);
-  loaded.runSteps(steps);
-  return steps > 0 ? loaded.snapshot(run.running()) : undefined;
-};
+interface SessionTasks {
+  readonly apply: (message: ToEngine) => TaskBody;
+  readonly clockRun: (steps: number) => TaskBody;
+  readonly isLoaded: () => boolean;
+}
 
-/** Compiles a source and refuses one whose load-time settle is more work than the budget. */
-const compileWithinBudget = (source: LoadMessage["source"]): Result<Netlist, EngineError> => {
-  const compiled = compileNetlist(source);
-  return compiled.ok && exceedsWorkBudget(SETTLE_TICKS, compiled.value.nandCount)
-    ? err({ type: "WorkBudgetExceeded" })
-    : compiled;
-};
-
-/** The reply that refuses a control message the loaded netlist cannot take, if any. */
-const refuse = (loaded: LoadedNetlist, message: ControlMessage): FromEngine | undefined => {
-  if (message.type === "setInput" && message.index >= loaded.inputCount) {
-    return BAD_MESSAGE;
-  }
-  return message.type === "settle" && loaded.overBudget(message.maxTicks)
-    ? WORK_BUDGET_EXCEEDED
-    : undefined;
-};
-
-/** The worker's logic, kept pure so it is unit-tested; the worker only moves messages and time. */
-export const createEngineSession = (): EngineSession => {
+const createSessionTasks = (run: RunClock): SessionTasks => {
   let loaded: LoadedNetlist | undefined = undefined;
-  const run = createRunClock();
 
-  const load = ({ source, seed }: LoadMessage): FromEngine => {
-    const compiled = compileWithinBudget(source);
+  function* load({ source, seed }: LoadMessage): TaskBody {
+    const compiled = compileNetlist(source);
     if (!compiled.ok) {
       loaded = undefined;
       return { type: "error", error: compiled.error };
     }
-    loaded = loadNetlist(createEngine(compiled.value, seed), compiled.value, source.outputs.length);
+    const next = loadNetlist(
+      createEngine(compiled.value, seed),
+      compiled.value,
+      source.outputs.length,
+    );
+    loaded = next;
     run.resetCarry();
-    loaded.settle(SETTLE_TICKS);
+    yield* next.settle(SETTLE_TICKS);
+    return next.snapshot(run.running());
+  }
+
+  function* apply(message: ToEngine): TaskBody {
+    if (message.type === "load") {
+      return yield* load(message);
+    }
+    const target = loaded;
+    if (
+      target === undefined ||
+      (message.type === "setInput" && message.index >= target.inputCount)
+    ) {
+      return BAD_MESSAGE;
+    }
+    yield* control(target, run, message);
+    return target.snapshot(run.running());
+  }
+
+  function* clockRun(steps: number): TaskBody {
+    if (loaded === undefined) {
+      return BAD_MESSAGE;
+    }
+    yield* loaded.runSteps(steps);
     return loaded.snapshot(run.running());
+  }
+
+  return { apply, clockRun, isLoaded: () => loaded !== undefined };
+};
+
+export const createEngineSession = (options?: SessionOptions): EngineSession => {
+  const queue = createTaskQueue(options?.now ?? (() => 0));
+  const run = createRunClock();
+  const tasks = createSessionTasks(run);
+
+  const submit = (raw: unknown): void => {
+    const parsed = ToEngineSchema.safeParse(raw);
+    if (!parsed.success) {
+      queue.add(finished(BAD_MESSAGE), false);
+      return;
+    }
+    if (parsed.data.type === "pause") {
+      queue.dropClockRuns();
+    }
+    queue.add(tasks.apply(parsed.data), false);
   };
 
-  const apply = (message: ToEngine): FromEngine => {
-    if (message.type === "load") {
-      return load(message);
+  const advance = (elapsedMs: number): void => {
+    if (!tasks.isLoaded() || queue.size() > 0) {
+      return;
     }
-    const refusal = loaded && refuse(loaded, message);
-    if (loaded === undefined || refusal !== undefined) {
-      return refusal ?? BAD_MESSAGE;
+    const steps = run.due(elapsedMs);
+    if (steps > 0) {
+      queue.add(tasks.clockRun(steps), true);
     }
-    control(loaded, run, message);
-    return loaded.snapshot(run.running());
   };
 
   return {
+    submit,
+    advance,
+    work: queue.work,
+    pending: () => queue.size() > 0,
     handle: (raw) => {
-      const parsed = ToEngineSchema.safeParse(raw);
-      return parsed.success ? apply(parsed.data) : BAD_MESSAGE;
+      submit(raw);
+      return queue.work(Number.POSITIVE_INFINITY).at(-1) ?? BAD_MESSAGE;
     },
-    advance: (elapsedMs) =>
-      loaded === undefined ? undefined : advanceLoaded(loaded, run, elapsedMs),
   };
 };
