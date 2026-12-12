@@ -18,6 +18,7 @@ const MORE_TOOLS = [
   "Tidy wires",
   "Suggest wires",
   "Keyboard shortcuts",
+  "Memory test",
   "Export",
   "Import",
 ];
