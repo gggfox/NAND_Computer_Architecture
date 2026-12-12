@@ -32,12 +32,17 @@ export type StepError =
   | { readonly type: "WordOutOfRange"; readonly word: number }
   | { readonly type: "AddressOutOfRange"; readonly address: number; readonly size: number };
 
+export type ProbeValues = Readonly<Record<string, number>>;
+
 export interface Isa<State> {
   readonly name: string;
   readonly wordWidth: number;
   readonly registers: readonly RegisterSpec[];
   readonly probeNames: readonly string[];
   readonly assemble: (text: string) => Result<ProgramImage, AssembleError>;
+  readonly initialState: (program: ProgramImage) => State;
+  readonly probeValues: (state: State) => ProbeValues;
+  readonly nextWord: (state: State) => number | undefined;
   readonly step: (state: State) => Result<State, StepError>;
   readonly disassemble: (word: number) => Result<string, DisassembleError>;
 }
