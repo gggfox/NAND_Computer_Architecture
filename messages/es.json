@@ -489,5 +489,8 @@
   "debug_not_tagged": "sin etiquetar",
   "debug_missing_probes": "Etiqueta un chip con cada uno de estos nombres de sonda: {names}.",
   "debug_memory_title": "Memoria",
-  "debug_no_memory": "No hay memoria que mostrar. Coloca una pieza RAM en el chip abierto."
+  "debug_no_memory": "No hay memoria que mostrar. Coloca una pieza RAM en el chip abierto.",
+  "probes_heading": "Sondas",
+  "probes_pin_label": "Pin de la sonda {name}",
+  "probes_none": "Ningún pin"
 }

@@ -489,5 +489,8 @@
   "debug_not_tagged": "not tagged",
   "debug_missing_probes": "Tag a chip with each of these probe names: {names}.",
   "debug_memory_title": "Memory",
-  "debug_no_memory": "No memory to show. Place a RAM part in the open chip."
+  "debug_no_memory": "No memory to show. Place a RAM part in the open chip.",
+  "probes_heading": "Probes",
+  "probes_pin_label": "Pin for probe {name}",
+  "probes_none": "No pin"
 }

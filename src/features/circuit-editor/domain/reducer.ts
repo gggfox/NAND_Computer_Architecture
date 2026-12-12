@@ -13,6 +13,7 @@ import {
   removeWire,
   setMemoryWord,
   loadMemoryWords,
+  setProbe,
 } from "./circuit-edits";
 import { addPins } from "./pin-batch-edits";
 import { addPin, removePin, renamePin, reorderPin, setPinWidth } from "./pin-edits";
@@ -34,6 +35,7 @@ const HANDLERS: Handlers = {
   removeChip,
   setMemoryWord,
   loadMemoryWords,
+  setProbe,
   moveChips,
   removeItems,
   pasteItems,

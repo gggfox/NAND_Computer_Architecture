@@ -88,6 +88,7 @@ export type {
   PinKey,
   PinRef,
   Point,
+  ProbeTag,
   Project,
   Wire,
 } from "./domain/model";

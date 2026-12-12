@@ -1,5 +1,5 @@
 import { canPlace, findChip, replaceChip } from "~/features/projects";
-import type { Circuit, Project } from "~/features/projects";
+import type { Chip, Circuit, ProbeTag, Project } from "~/features/projects";
 import { createMemory } from "~/features/simulation";
 import type { MemoryWord } from "~/features/simulation";
 import type { ChipId, InstanceId } from "~/shared/ids";
@@ -7,6 +7,7 @@ import { err, ok } from "~/shared/result";
 import type { Result } from "~/shared/result";
 
 import type { EditorAction, EditorError } from "./actions";
+import { withTagsKept } from "./probe-tags";
 import { blockedRerouted } from "./route-edits";
 
 export type Edit<Type extends EditorAction["type"]> = (
@@ -30,7 +31,9 @@ export const editDraft = (
   }
   // An edit that changes nothing keeps the project, so it makes no undo step.
   return ok(
-    edited.value === chip.draft ? project : replaceChip(project, { ...chip, draft: edited.value }),
+    edited.value === chip.draft
+      ? project
+      : replaceChip(project, withTagsKept({ ...chip, draft: edited.value })),
   );
 };
 
@@ -172,3 +175,29 @@ export const loadMemoryWords: Edit<"loadMemoryWords"> = (project, action) =>
       start: "empty",
     }),
   );
+
+const sameTarget = (tag: ProbeTag | undefined, target: Pick<ProbeTag, "instanceId" | "pin">) =>
+  tag?.instanceId === target.instanceId && tag.pin === target.pin;
+
+type ProbeAction = Extract<EditorAction, { type: "setProbe" }>;
+
+const tagsAfter = (chip: Chip, { name, target }: ProbeAction): readonly ProbeTag[] => {
+  const others = (chip.probes ?? []).filter((tag) => tag.name !== name);
+  return target === undefined ? others : [...others, { name, ...target }];
+};
+
+export const setProbe: Edit<"setProbe"> = (project, action) => {
+  const chip = findChip(project, action.chipId);
+  const { target } = action;
+  if (chip === undefined) {
+    return err({ type: "ChipNotFound", chipId: action.chipId });
+  }
+  if (target !== undefined && !chip.draft.instances.some((item) => item.id === target.instanceId)) {
+    return err({ type: "InstanceNotFound", instanceId: target.instanceId });
+  }
+  const current = (chip.probes ?? []).find((tag) => tag.name === action.name);
+  const unchanged = target === undefined ? current === undefined : sameTarget(current, target);
+  return ok(
+    unchanged ? project : replaceChip(project, { ...chip, probes: tagsAfter(chip, action) }),
+  );
+};

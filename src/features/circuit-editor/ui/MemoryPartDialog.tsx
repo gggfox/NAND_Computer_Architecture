@@ -5,8 +5,7 @@ import { MemoryView } from "~/features/memory-view";
 import type { InstanceId } from "~/shared/ids";
 
 import type { EditorSession } from "../application/editor-session";
-import { openCircuit } from "../application/editor-store";
-import { partName } from "../domain/messages";
+import { memoryPropsOf } from "./memory-props";
 
 function OpenMemory({
   session,
@@ -16,39 +15,19 @@ function OpenMemory({
   readonly instanceId: InstanceId;
 }): ReactNode {
   const editor = useStore(session.editor);
-  const circuit = openCircuit(editor);
-  const kind = circuit.instances.find((item) => item.id === instanceId)?.kind;
-  if (kind?.type !== "ram" && kind?.type !== "rom") {
+  const props = memoryPropsOf(editor, instanceId);
+  if (props === undefined) {
     return undefined;
   }
   return (
     <MemoryView
-      title={partName(editor.history.present, circuit, kind)}
-      spec={{ kind: kind.type, wordWidth: kind.wordWidth, size: kind.size }}
-      words={kind.words}
-      lastRead={undefined}
-      lastWrite={undefined}
-      onEdit={(address, value) => {
-        editor.dispatch({
-          type: "setMemoryWord",
-          chipId: editor.chipId,
-          instanceId,
-          address,
-          value,
-        });
-      }}
-      onLoadWords={
-        kind.type === "rom"
-          ? (words) => {
-              editor.dispatch({
-                type: "loadMemoryWords",
-                chipId: editor.chipId,
-                instanceId,
-                words,
-              });
-            }
-          : undefined
-      }
+      title={props.title}
+      spec={props.spec}
+      words={props.words}
+      lastRead={props.lastRead}
+      lastWrite={props.lastWrite}
+      onEdit={props.onEdit}
+      onLoadWords={props.onLoadWords}
       onClose={() => {
         session.interaction.store
           .getState()

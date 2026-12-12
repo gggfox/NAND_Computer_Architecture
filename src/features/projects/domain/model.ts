@@ -176,6 +176,11 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/u;
 
 export const isHexColor = (color: string): boolean => HEX_COLOR.test(color);
 
+const ProbeTagSchema = z
+  .object({ name: z.string().min(1), instanceId: InstanceIdSchema, pin: PinKeySchema })
+  .readonly();
+export type ProbeTag = z.infer<typeof ProbeTagSchema>;
+
 const ChipSchema = z
   .object({
     id: ChipIdSchema,
@@ -183,6 +188,7 @@ const ChipSchema = z
     color: z.string().regex(HEX_COLOR),
     saved: CircuitSchema.optional(),
     draft: CircuitSchema,
+    probes: z.array(ProbeTagSchema).readonly().optional(),
     folderId: FolderIdSchema.optional(),
     tags: z.array(z.string()).readonly(),
     starred: z.boolean().default(false),

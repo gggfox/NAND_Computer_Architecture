@@ -14,8 +14,11 @@ import {
   EditorSearchSchema,
   EditorToolbar,
   PinsPanel,
+  ProbesPanel,
   startingChipId,
+  DebugMemory,
   useEditorSession,
+  useProbeValues,
   useSessionErrors,
 } from "~/features/circuit-editor";
 import type { Camera, EditorSearch, EditorSession } from "~/features/circuit-editor";
@@ -73,9 +76,6 @@ export const Route = createFileRoute("/projects/$projectId")({
 function Pending(): ReactNode {
   return <main aria-busy="true" />;
 }
-
-/** Named probes are tagged in #138; until then no chip carries a name and the panel lists them as missing. */
-const NO_PROBES: ReadonlyMap<string, number> = new Map();
 
 function BackLink(): ReactNode {
   return <Link to="/">{m.back_to_projects()}</Link>;
@@ -168,6 +168,11 @@ function useLinkedSession(project: Project, view: EditorSearch): EditorSession {
   return session;
 }
 
+function LiveDebugPanel({ session }: { readonly session: EditorSession }): ReactNode {
+  const probes = useProbeValues(session);
+  return <DebugPanel isa={hackIsa} probes={probes} memory={<DebugMemory session={session} />} />;
+}
+
 interface EditorProps {
   readonly project: Project;
 }
@@ -190,7 +195,8 @@ function Editor({ project }: EditorProps): ReactNode {
   const panel = (
     <>
       <PinsPanel session={session} />
-      <DebugPanel isa={hackIsa} probes={NO_PROBES} />
+      <ProbesPanel session={session} names={hackIsa.probeNames} />
+      <LiveDebugPanel session={session} />
       <StructureView session={session} />
     </>
   );
