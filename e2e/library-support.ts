@@ -13,6 +13,8 @@ import { pressEditorTool } from "./toolbar-support";
  */
 export const LIBRARY = path.join(import.meta.dirname, "fixtures", "library.json");
 
+export const LIBRARY_UNLOCKED = path.join(import.meta.dirname, "fixtures", "library-unlocked.json");
+
 /** Opens a new project, then imports `file` through the toolbar and lands on the "Library" project. */
 export const importLibrary = async (
   page: Page,

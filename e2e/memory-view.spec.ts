@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 
-import { importLibrary, libraryRow, openLibrary } from "./library-support";
+import { LIBRARY_UNLOCKED, importLibrary, libraryRow, openLibrary } from "./library-support";
 import { canvasHost, expect, exportedProject, test, worldToPage } from "./support";
 import type { Point } from "./support";
 
@@ -28,7 +28,7 @@ test.beforeEach(({ browserName, isMobile }) => {
 });
 
 const placePart = async (page: Page, row: string): Promise<void> => {
-  await importLibrary(page);
+  await importLibrary(page, LIBRARY_UNLOCKED);
   const tree = await openLibrary(page);
   await libraryRow(tree, "Built-in").click();
   await libraryRow(tree, row).click();

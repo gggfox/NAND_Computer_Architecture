@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PlaceableKind } from "~/features/circuit-editor";
-import { EMPTY_CIRCUIT, newChip, piece, projectWith } from "~/features/projects";
+import { EMPTY_CIRCUIT, newChip, piece, projectWith, unlockMemory } from "~/features/projects";
 import type { Chip, Project } from "~/features/projects";
 
 import { MATCH_LIMIT, quickAddView } from "./quick-add-view";
@@ -38,6 +38,17 @@ const browse = () => {
   return { half, view: quickAddView({ project, openChipId: main.id, recent }, "") };
 };
 
+describe("quickAddView with memory", () => {
+  it("lists the RAM and ROM only after the project unlocks memory", () => {
+    const { project, main } = setup();
+    const view = quickAddView(
+      { project: unlockMemory(project), openChipId: main.id, recent: [] },
+      "",
+    );
+    expect(labels(view, "builtin")).toHaveLength(9);
+  });
+});
+
 describe("quickAddView without a query", () => {
   it("without a query lists Recent, Starred, Pins, Built-in, then Tidy wires", () => {
     const { view } = browse();
@@ -51,7 +62,7 @@ describe("quickAddView without a query", () => {
     expect(labels(view, "recent")).toEqual(["Half adder", "Split 4"]);
     expect(labels(view, "starred")).toEqual(["Half adder"]);
     expect(labels(view, "pins")).toEqual(["Add input", "Add output"]);
-    expect(labels(view, "builtin")).toHaveLength(9);
+    expect(labels(view, "builtin")).toHaveLength(7);
     expect(labels(view, "tidy")).toEqual(["Tidy wires", "Suggest wires"]);
   });
 

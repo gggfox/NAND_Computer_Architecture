@@ -1,4 +1,4 @@
-import { chipSwatches, editorErrorMessage } from "~/features/circuit-editor";
+import { chipSwatches } from "~/features/circuit-editor";
 import type { Project } from "~/features/projects";
 import { m } from "~/i18n/paraglide/messages";
 import type { ChipId } from "~/shared/ids";
@@ -7,8 +7,8 @@ import { allTags, filteredTree, isFiltering, rankMatches } from "../domain/libra
 import type { LibraryFilter } from "../domain/library-search";
 import { libraryTree } from "../domain/library-tree";
 import type { LibraryNode } from "../domain/library-tree";
-import { canPlaceRow } from "../domain/placement";
 import { prunedKeys } from "../domain/tree-expansion";
+import { reasonOf } from "./row-reason";
 
 /** A library node as the tree view shows it: with its text, and its children wrapped too. */
 export interface LibraryItem {
@@ -67,9 +67,9 @@ const unavailableRows = (
   into: Map<string, string>,
 ): Map<string, string> => {
   for (const node of nodes) {
-    const placeable = canPlaceRow(node);
-    if (!placeable.ok) {
-      into.set(node.key, editorErrorMessage(placeable.error));
+    const reason = reasonOf(node);
+    if (reason !== undefined) {
+      into.set(node.key, reason);
     }
     if (node.type === "folder" || node.type === "builtins") {
       unavailableRows(node.children, into);
