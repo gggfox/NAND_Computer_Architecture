@@ -104,6 +104,7 @@ export function MemoryView(props: Readonly<MemoryViewProps>): ReactNode {
         lastRead={props.lastRead}
         lastWrite={props.lastWrite}
         onEdit={props.onEdit}
+        onLoadWords={props.onLoadWords}
       />
       <Button onPress={onClose}>{m.dialog_close()}</Button>
     </ModalDialog>
