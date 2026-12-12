@@ -4,6 +4,11 @@ import type { Project } from "./model";
 export const isMemoryUnlocked = (project: Pick<Project, "memoryUnlocked">): boolean =>
   project.memoryUnlocked === true;
 
-/* oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- branded ids are mutable object types; the value is never mutated */
-export const unlockMemory = (project: Project): Project =>
-  isMemoryUnlocked(project) ? project : { ...project, memoryUnlocked: true };
+interface MemoryFlag {
+  readonly memoryUnlocked?: boolean | undefined;
+}
+
+export const unlockMemory = <Subject extends MemoryFlag>(project: Subject): Subject => ({
+  ...project,
+  memoryUnlocked: true,
+});
