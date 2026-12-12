@@ -81,3 +81,4 @@ export { WireColorDialog } from "./ui/WireDialogs";
 export { ProbesPanel, type ProbesPanelProps } from "./ui/ProbesPanel";
 export { useProbeValues } from "./ui/use-probes";
 export { DebugMemory } from "./ui/DebugMemory";
+export { probeRunOf, type ProbeRun } from "./domain/probe-run";
