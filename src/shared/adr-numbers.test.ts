@@ -6,7 +6,7 @@ const ADR_DIR = "docs/adr";
 const ADR_FILE = /^(?<number>\d{4})-.+\.md$/u;
 
 const numbers = readdirSync(ADR_DIR)
-  .map((name) => ADR_FILE.exec(name)?.groups?.number)
+  .map((name) => ADR_FILE.exec(name)?.groups?.["number"])
   .filter((value): value is string => value !== undefined);
 
 describe("ADR files", () => {
