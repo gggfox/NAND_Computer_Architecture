@@ -1,7 +1,7 @@
 /* oxlint-disable eslint/max-lines-per-function, eslint/max-statements, typescript/prefer-readonly-parameter-types -- one describe holds the cases; projects and nodes carry branded ids (mutable object types); none is mutated */
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_CIRCUIT, newChip, piece, projectWith } from "~/features/projects";
+import { EMPTY_CIRCUIT, newChip, piece, projectWith, unlockMemory } from "~/features/projects";
 import type { Chip, Folder, Project } from "~/features/projects";
 import { newFolderId } from "~/shared/ids";
 
@@ -74,6 +74,20 @@ describe("libraryTree", () => {
       { type: "ram", wordWidth: 16, size: 16_384, words: [] },
       { type: "rom", wordWidth: 16, size: 32_768, words: [] },
     ]);
+  });
+
+  it("locks the RAM and ROM rows until the project passes the memory test", () => {
+    const open = saved("Main");
+    const lockedKeys = (project: Project): string[] => {
+      const [first] = libraryTree(project, open.id);
+      const children = first?.type === "builtins" ? first.children : [];
+      return children.flatMap((child) =>
+        child.type === "part" && child.locked ? [child.key] : [],
+      );
+    };
+    const project = projectWith("p", [open]);
+    expect(lockedKeys(project)).toEqual(["builtin:ram", "builtin:rom"]);
+    expect(lockedKeys(unlockMemory(project))).toEqual([]);
   });
 
   it("puts subfolders before chips and sorts naturally", () => {

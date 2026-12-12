@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 
-import { editorErrorMessage } from "~/features/circuit-editor";
 import { m } from "~/i18n/paraglide/messages";
 import { MenuButton } from "~/shared/ui";
 
 import type { LibraryNode } from "../domain/library-tree";
-import { canPlaceRow } from "../domain/placement";
 import { rowCommandOf, rowMenuEntries } from "./row-menu";
 import type { RowMenu } from "./row-menu";
+import { reasonOf } from "./row-reason";
 
 import styles from "./LibraryRow.module.css";
 
@@ -39,12 +38,6 @@ function Marker({ node, isExpanded }: Pick<LibraryRowProps, "node" | "isExpanded
     </span>
   );
 }
-
-/** Why the row can't be placed, if it can't. */
-const reasonOf = (node: LibraryNode): string | undefined => {
-  const placeable = canPlaceRow(node);
-  return placeable.ok ? undefined : editorErrorMessage(placeable.error);
-};
 
 function RowMenuButton({ node, menu }: Pick<LibraryRowProps, "node" | "menu">): ReactNode {
   const entries = rowMenuEntries(node);

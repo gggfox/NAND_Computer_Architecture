@@ -34,6 +34,7 @@ const part: LibraryNode = {
   key: "builtin:nand",
   kind: { type: "nand" },
   name: "NAND",
+  locked: false,
 };
 
 describe("rowCommands", () => {

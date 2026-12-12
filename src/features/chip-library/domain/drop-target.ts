@@ -37,7 +37,7 @@ export const dragItemOf = (node: LibraryNode): DragItem | undefined => {
   if (node.type === "folder") {
     return { type: "folder", folderId: node.folderId };
   }
-  return node.type === "part" ? { type: "part", kind: node.kind } : undefined;
+  return node.type === "part" && !node.locked ? { type: "part", kind: node.kind } : undefined;
 };
 
 const onCanvas = (item: DragItem): DropAction =>

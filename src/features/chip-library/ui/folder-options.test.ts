@@ -87,6 +87,7 @@ describe("currentFolder", () => {
         key: "builtin:nand",
         kind: { type: "nand" },
         name: "NAND",
+        locked: false,
       }),
     ).toBeUndefined();
   });

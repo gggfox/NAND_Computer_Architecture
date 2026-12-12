@@ -11,7 +11,7 @@ import type { LibraryNode } from "./library-tree";
 /** What a row places: a built-in's kind or a saved chip; folders place nothing. */
 export const kindOfNode = (node: LibraryNode): PlaceableKind | undefined => {
   if (node.type === "part") {
-    return node.kind;
+    return node.locked ? undefined : node.kind;
   }
   return node.type === "chip" ? { type: "custom", chipId: node.chipId } : undefined;
 };
