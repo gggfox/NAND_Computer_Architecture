@@ -41,12 +41,15 @@ function GoTo({ size, onGo }: Readonly<{ size: number; onGo: (page: number) => v
   );
 }
 
-export function MemoryView(props: Readonly<MemoryViewProps>): ReactNode {
-  const { title, spec, lastWrite, lastRead, onClose } = props;
+export type MemoryContentProps = Omit<MemoryViewProps, "onClose">;
+
+/** The summary, table, pager and go-to field of a memory. The dialog and the debug panel share it. */
+export function MemoryContent(props: Readonly<MemoryContentProps>): ReactNode {
+  const { title, spec, lastWrite, lastRead } = props;
   const [page, setPage] = useState(pageOf(lastWrite ?? lastRead ?? 0, spec.size));
   const { index, count } = pageAt(page, spec.size);
   return (
-    <ModalDialog title={m.memory_title({ name: title })} onClose={onClose}>
+    <>
       <p className={styles.summary}>
         {m.memory_summary({ kind: kindOf(spec), size: spec.size, width: spec.wordWidth })}
       </p>
@@ -82,6 +85,22 @@ export function MemoryView(props: Readonly<MemoryViewProps>): ReactNode {
       </nav>
       <GoTo size={spec.size} onGo={setPage} />
       <StatusMessages messages={[m.memory_page({ page: index + 1, count })]} />
+    </>
+  );
+}
+
+export function MemoryView(props: Readonly<MemoryViewProps>): ReactNode {
+  const { title, onClose } = props;
+  return (
+    <ModalDialog title={m.memory_title({ name: title })} onClose={onClose}>
+      <MemoryContent
+        title={title}
+        spec={props.spec}
+        words={props.words}
+        lastRead={props.lastRead}
+        lastWrite={props.lastWrite}
+        onEdit={props.onEdit}
+      />
       <Button onPress={onClose}>{m.dialog_close()}</Button>
     </ModalDialog>
   );

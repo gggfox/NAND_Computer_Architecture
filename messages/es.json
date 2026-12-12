@@ -472,5 +472,16 @@
   "memory_test_phase_read": "lectura",
   "memory_test_phase_no_load": "escritura sin load",
   "memory_test_phase_neighbour": "escritura junto a otras palabras",
-  "memory_locked_hint": "Bloqueada. Construye una RAM8 o una RAM64 con NAND y pasa la prueba de memoria para desbloquear esta pieza."
+  "memory_locked_hint": "Bloqueada. Construye una RAM8 o una RAM64 con NAND y pasa la prueba de memoria para desbloquear esta pieza.",
+  "debug_title": "Panel de depuración",
+  "debug_show": "Mostrar el panel de depuración",
+  "debug_hide": "Ocultar el panel de depuración",
+  "debug_registers_title": "Registros de {isa}",
+  "debug_column_register": "Registro",
+  "debug_column_hex": "Hex",
+  "debug_column_decimal": "Decimal",
+  "debug_not_tagged": "sin etiquetar",
+  "debug_missing_probes": "Etiqueta un chip con cada uno de estos nombres de sonda: {names}.",
+  "debug_memory_title": "Memoria",
+  "debug_no_memory": "No hay memoria que mostrar. Coloca una pieza RAM en el chip abierto."
 }
