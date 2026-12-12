@@ -95,3 +95,9 @@ describe("withTagsKept", () => {
     expect(withTagsKept(tagged).probes).toEqual([{ name: "A", ...target }]);
   });
 });
+
+describe("liveTags", () => {
+  it("is empty for a chip with no tags", () => {
+    expect(liveTags(setup().host)).toEqual([]);
+  });
+});
