@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { MAX_SETTLE_TICKS } from "./protocol";
 import type { FromEngine, ToEngine } from "./protocol";
-import { CHECK_WORK, createEngineSession, SETTLE_TICKS } from "./session";
+import { createEngineSession, SETTLE_TICKS } from "./session";
 
 /** A ring of `count` inverting NANDs; an odd `count` never settles, so every settle uses all its ticks. */
 const ring = (count: number) => ({
@@ -61,7 +61,7 @@ const runSliced = (source: unknown, seed: number, sliceMs: number): FromEngine[]
 describe("sliced work", () => {
   test("a short slice needs many work calls", () => {
     const session = createEngineSession({ now: tickingClock(1) });
-    session.submit({ type: "load", seed: 1, source: ring(Math.floor(CHECK_WORK / 4) | 1) });
+    session.submit({ type: "load", seed: 1, source: ring(4001) });
     session.submit({ type: "settle", maxTicks: 2500 });
     let calls = 0;
     while (session.pending()) {
@@ -77,8 +77,7 @@ describe("sliced work", () => {
   });
 
   test("a large unstable circuit is cut into many slices and still ends equal", () => {
-    const nands = Math.floor(CHECK_WORK / 4);
-    const source = ring(nands % 2 === 0 ? nands + 1 : nands);
+    const source = ring(4001);
     expect(runSliced(source, 9, 3)).toEqual(runUnsliced(source, 9));
   });
 

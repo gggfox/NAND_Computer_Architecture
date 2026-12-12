@@ -13,7 +13,7 @@ import type { TaskBody } from "./task-queue";
 export const SETTLE_TICKS = 1000;
 
 /** Gate evaluations between two clock reads inside one settle; about 1 ms of work. */
-export const CHECK_WORK = 250_000;
+const CHECK_WORK = 250_000;
 
 const BAD_MESSAGE: FromEngine = { type: "error", error: { type: "BadMessage" } };
 
@@ -135,8 +135,7 @@ function* control(
 
 interface SessionTasks {
   readonly apply: (message: ToEngine) => TaskBody;
-  readonly clockRun: (steps: number) => TaskBody;
-  readonly isLoaded: () => boolean;
+  readonly startClockRun: (steps: number) => TaskBody | undefined;
 }
 
 const createSessionTasks = (run: RunClock): SessionTasks => {
@@ -174,15 +173,15 @@ const createSessionTasks = (run: RunClock): SessionTasks => {
     return target.snapshot(run.running());
   }
 
-  function* clockRun(steps: number): TaskBody {
-    if (loaded === undefined) {
-      return BAD_MESSAGE;
-    }
-    yield* loaded.runSteps(steps);
-    return loaded.snapshot(run.running());
+  function* clockRun(target: LoadedNetlist, steps: number): TaskBody {
+    yield* target.runSteps(steps);
+    return target.snapshot(run.running());
   }
 
-  return { apply, clockRun, isLoaded: () => loaded !== undefined };
+  const startClockRun = (steps: number): TaskBody | undefined =>
+    loaded === undefined ? undefined : clockRun(loaded, steps);
+
+  return { apply, startClockRun };
 };
 
 export const createEngineSession = (options?: SessionOptions): EngineSession => {
@@ -203,12 +202,13 @@ export const createEngineSession = (options?: SessionOptions): EngineSession => 
   };
 
   const advance = (elapsedMs: number): void => {
-    if (!tasks.isLoaded() || queue.size() > 0) {
+    if (queue.size() > 0) {
       return;
     }
     const steps = run.due(elapsedMs);
-    if (steps > 0) {
-      queue.add(tasks.clockRun(steps), true);
+    const task = steps > 0 ? tasks.startClockRun(steps) : undefined;
+    if (task !== undefined) {
+      queue.add(task, true);
     }
   };
 
