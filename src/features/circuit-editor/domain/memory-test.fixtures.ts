@@ -17,7 +17,7 @@ export interface Build {
   readonly names?: readonly [string, string, string];
 }
 
-export const NAMES = ["in", "load", "address"] as const;
+const NAMES = ["in", "load", "address"] as const;
 
 interface Extra {
   readonly parts: readonly ChipInstance[];
