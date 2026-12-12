@@ -2,7 +2,7 @@ import { createStore } from "zustand/vanilla";
 import type { StoreApi } from "zustand/vanilla";
 
 import type { PersistenceError, ProjectRepository } from "~/features/persistence";
-import { applySavedVersion, EMPTY_CIRCUIT, findChip } from "~/features/projects";
+import { applySavedVersion, EMPTY_CIRCUIT, findChip, unlockMemory } from "~/features/projects";
 import type { Chip, Circuit, Project } from "~/features/projects";
 import type { ChipId, PinId } from "~/shared/ids";
 import { err, ok } from "~/shared/result";
@@ -40,6 +40,8 @@ export interface EditorState {
   readonly redo: () => void;
   /** Sets an input pin of the open chip; any other pin id is ignored. */
   readonly setInput: (pinId: PinId, value: number) => void;
+  /** Sets the memory unlock on every snapshot, so undo never locks it again, and saves. */
+  readonly unlockMemory: () => void;
   /** Saves a pending (debounced) autosave now; resolves once it is written. No-op when none. */
   readonly flush: () => Promise<void>;
 }
@@ -277,6 +279,9 @@ export const createEditorStore = (project: Project, repo: ProjectRepository): Ed
       },
       setInput: (pinId, value) => {
         set((state) => withInput(state, pinId, value));
+      },
+      unlockMemory: () => {
+        commit(mapHistory(get().history, (snapshot) => unlockMemory(snapshot)));
       },
       flush,
     };

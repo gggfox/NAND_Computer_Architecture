@@ -6,8 +6,37 @@ import { m } from "~/i18n/paraglide/messages";
 import { MenuButton } from "~/shared/ui";
 
 import type { EditorSession } from "../application/editor-session";
+import { MemoryTestDialog } from "./MemoryTestDialog";
 import { moreToolEntries, runMoreTool } from "./more-tools";
 import { NextWireColorDialog } from "./WireDialogs";
+
+const takeFile = (event: ChangeEvent<HTMLInputElement>, onImport: (file: File) => void): void => {
+  const file = event.target.files?.item(0);
+  // Cleared, so choosing the same file again reports it again.
+  event.target.value = "";
+  if (file !== null && file !== undefined) {
+    onImport(file);
+  }
+};
+
+type MoreDialog = "none" | "wireColor" | "memoryTest";
+
+function MoreDialogs({
+  session,
+  dialog,
+  onClose,
+}: {
+  readonly session: EditorSession;
+  readonly dialog: MoreDialog;
+  readonly onClose: () => void;
+}): ReactNode {
+  if (dialog === "wireColor") {
+    return <NextWireColorDialog session={session} onClose={onClose} />;
+  }
+  return dialog === "memoryTest" ? (
+    <MemoryTestDialog session={session} onClose={onClose} />
+  ) : undefined;
+}
 
 interface MoreToolsProps {
   readonly session: EditorSession;
@@ -20,7 +49,7 @@ interface MoreToolsProps {
  * keyboard help, Export and Import. Import opens the file picker through a hidden file input.
  */
 export function MoreTools({ session, acceptedFileTypes, onImport }: MoreToolsProps): ReactNode {
-  const [wireColorOpen, setWireColorOpen] = useState(false);
+  const [dialog, setDialog] = useState<MoreDialog>("none");
   const fileRef = useRef<HTMLInputElement>(null);
   const handleAction = (id: string): void => {
     runMoreTool(id, {
@@ -28,7 +57,10 @@ export function MoreTools({ session, acceptedFileTypes, onImport }: MoreToolsPro
         session.interaction.store.getState().send({ type: "command", command });
       },
       openWireColor: () => {
-        setWireColorOpen(true);
+        setDialog("wireColor");
+      },
+      openMemoryTest: () => {
+        setDialog("memoryTest");
       },
       exportProject: () => {
         downloadProjectFile(session.editor.getState().history.present);
@@ -37,14 +69,6 @@ export function MoreTools({ session, acceptedFileTypes, onImport }: MoreToolsPro
         fileRef.current?.click();
       },
     });
-  };
-  const handleFile = (event: ChangeEvent<HTMLInputElement>): void => {
-    const file = event.target.files?.item(0);
-    // Cleared, so choosing the same file again reports it again.
-    event.target.value = "";
-    if (file !== null && file !== undefined) {
-      onImport(file);
-    }
   };
   return (
     <>
@@ -56,16 +80,17 @@ export function MoreTools({ session, acceptedFileTypes, onImport }: MoreToolsPro
         hidden
         aria-hidden="true"
         tabIndex={-1}
-        onChange={handleFile}
+        onChange={(event) => {
+          takeFile(event, onImport);
+        }}
       />
-      {wireColorOpen ? (
-        <NextWireColorDialog
-          session={session}
-          onClose={() => {
-            setWireColorOpen(false);
-          }}
-        />
-      ) : undefined}
+      <MoreDialogs
+        session={session}
+        dialog={dialog}
+        onClose={() => {
+          setDialog("none");
+        }}
+      />
     </>
   );
 }

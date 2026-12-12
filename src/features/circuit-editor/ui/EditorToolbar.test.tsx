@@ -41,7 +41,7 @@ describe("EditorToolbar", () => {
   it("has a named More tools menu button next to the wide-screen tools", () => {
     const html = toolbarHtml();
     expect(html).toContain('aria-label="More tools"');
-    for (const name of ["Tidy wires", "Suggest wires", "Fit", "Export", "Import"]) {
+    for (const name of ["Tidy wires", "Suggest wires", "Fit", "Memory test", "Export", "Import"]) {
       expect(html).toContain(name);
     }
   });

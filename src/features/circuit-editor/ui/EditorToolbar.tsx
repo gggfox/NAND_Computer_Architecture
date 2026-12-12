@@ -7,6 +7,7 @@ import { Button, FileButton, Toolbar } from "~/shared/ui";
 import type { EditorSession } from "../application/editor-session";
 import { CanvasButtons, DeleteButton, ToolSwitch } from "./CanvasControls";
 import { AddNandButton, HistoryButtons } from "./EditButtons";
+import { MemoryTestButton } from "./MemoryTestDialog";
 import { MoreTools } from "./MoreTools";
 
 import styles from "./EditorToolbar.module.css";
@@ -41,6 +42,7 @@ export function EditorToolbar({ session, onImport, leading }: EditorToolbarProps
       <DeleteButton session={session} />
       <span className={styles.wide}>
         <CanvasButtons session={session} />
+        <MemoryTestButton session={session} />
         <Button onPress={handleExport} variant="quiet">
           {m.export()}
         </Button>
