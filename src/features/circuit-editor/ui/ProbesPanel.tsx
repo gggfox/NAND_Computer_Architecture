@@ -1,9 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useStore } from "zustand";
 
 import { m } from "~/i18n/paraglide/messages";
-import { Select } from "~/shared/ui";
+import { Button, Select } from "~/shared/ui";
 
 import type { EditorSession } from "../application/editor-session";
 import { openCircuit } from "../application/editor-store";
@@ -19,7 +19,7 @@ export interface ProbesPanelProps {
   readonly names: readonly string[];
 }
 
-export function ProbesPanel({ session, names }: Readonly<ProbesPanelProps>): ReactNode {
+function ProbeSelects({ session, names }: Readonly<ProbesPanelProps>): ReactNode {
   const circuit = useStore(session.editor, openCircuit);
   const tags = useProbeTags(session);
   const project = useStore(session.editor, (state) => state.history.present);
@@ -40,25 +40,38 @@ export function ProbesPanel({ session, names }: Readonly<ProbesPanelProps>): Rea
         : { type: "setProbe", chipId, name, target },
     );
   };
+  return names.map((name) => {
+    const tag = tags.find((item) => item.name === name);
+    return (
+      <Select
+        key={name}
+        label={m.probes_pin_label({ name })}
+        options={options}
+        value={tag === undefined ? NONE : pinTargetKey(tag)}
+        onChange={(key) => {
+          choose(name, key);
+        }}
+      />
+    );
+  });
+}
+
+export function ProbesPanel({ session, names }: Readonly<ProbesPanelProps>): ReactNode {
+  const [expanded, setExpanded] = useState(false);
   return (
     <section aria-labelledby="probes-heading" className={styles.panel}>
       <h2 id="probes-heading" className={styles.heading}>
-        {m.probes_heading()}
+        <Button
+          variant="quiet"
+          aria-expanded={expanded}
+          onPress={() => {
+            setExpanded(!expanded);
+          }}
+        >
+          {m.probes_heading()}
+        </Button>
       </h2>
-      {names.map((name) => {
-        const tag = tags.find((item) => item.name === name);
-        return (
-          <Select
-            key={name}
-            label={m.probes_pin_label({ name })}
-            options={options}
-            value={tag === undefined ? NONE : pinTargetKey(tag)}
-            onChange={(key) => {
-              choose(name, key);
-            }}
-          />
-        );
-      })}
+      {expanded ? <ProbeSelects session={session} names={names} /> : undefined}
     </section>
   );
 }

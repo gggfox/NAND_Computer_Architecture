@@ -48,6 +48,7 @@ test("tagging a pin as probe A shows its live value in the debug panel", async (
   const panel = page.getByRole("region", { name: "Debug panel" });
   await expect(panel.getByRole("status").filter({ hasText: "A, D, PC" })).toBeVisible();
 
+  await page.getByRole("button", { name: "Probes" }).click();
   await page.getByRole("button", { name: /Pin for probe A/u }).click();
   await page.getByRole("option", { name: /Output OUT/u }).click();
 
