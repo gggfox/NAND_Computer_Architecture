@@ -1,11 +1,17 @@
-/* oxlint-disable typescript/prefer-readonly-parameter-types -- test fixtures carry branded ids (mutable object types); none is mutated */
 import { describe, expect, test } from "vitest";
 
 import { newChip, piece, projectWith } from "./builders";
 import { parseProjectFile, parseStoredProject, serializeProject } from "./format";
-import type { InstanceKind, Project } from "./model";
+import type { Project } from "./model";
 
-const projectWithPart = (kind: InstanceKind): Project =>
+interface Part {
+  readonly type: "ram" | "rom";
+  readonly wordWidth: 8 | 16 | 32;
+  readonly size: number;
+  readonly words: readonly { readonly address: number; readonly value: number }[];
+}
+
+const projectWithPart = (kind: Part): Project =>
   projectWith("p", [newChip("Main", { pins: [], instances: [piece(kind)], wires: [] })]);
 
 const rom = {
@@ -21,8 +27,6 @@ const ram = {
   size: 1024,
   words: [{ address: 5, value: 65_535 }],
 } as const;
-
-const partsOf = (project: Project) => project.chips[0]?.draft.instances.map((item) => item.kind);
 
 const fileWith = (kind: unknown): string => {
   const base = projectWithPart(ram);
@@ -41,7 +45,7 @@ describe("memory parts in the project file", () => {
     for (const kind of [ram, rom]) {
       const text = serializeProject(projectWithPart(kind));
       const parsed = parseProjectFile(text);
-      expect(parsed.ok && partsOf(parsed.value)).toEqual([kind]);
+      expect(parsed.ok && parsed.value.chips[0]?.draft.instances[0]?.kind).toEqual(kind);
     }
   });
 
@@ -59,7 +63,7 @@ describe("memory parts in the project file", () => {
     ["a word past the size", { ...ram, words: [{ address: 1024, value: 1 }] }],
     ["a word past the width", { ...ram, wordWidth: 8, words: [{ address: 0, value: 256 }] }],
     ["a negative address", { ...ram, words: [{ address: -1, value: 1 }] }],
-  ])("rejects %s", (_name, kind) => {
+  ] as const)("rejects %s", (_name, kind) => {
     expect(parseStoredProject(fileWith(kind)).ok).toBe(false);
   });
 
