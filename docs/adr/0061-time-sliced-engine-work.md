@@ -1,4 +1,4 @@
-# 60. The engine worker runs its work in time slices
+# 61. The engine worker runs its work in time slices
 
 Issue #38 asked whether a flat netlist makes a fast-forward fast. The engine already runs one flat netlist, because `to-netlist-source.ts` flattens the chip tree on load. A tick of a 49,152-NAND circuit costs about 0.2 to 0.4 ms. One settle of 1,000 ticks blocked the worker for up to 0.4 s, and a batch of due clock steps blocked it for seconds.
 
