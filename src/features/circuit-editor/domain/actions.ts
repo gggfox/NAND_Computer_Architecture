@@ -6,6 +6,7 @@ import type {
   FolderError,
   InstanceKind,
   PinDef,
+  PinKey,
   PinRef,
   PlaceError,
   Point,
@@ -48,6 +49,12 @@ export type EditorAction =
       readonly chipId: ChipId;
       readonly instanceId: InstanceId;
       readonly words: readonly { readonly address: number; readonly value: number }[];
+    }
+  | {
+      readonly type: "setProbe";
+      readonly chipId: ChipId;
+      readonly name: string;
+      readonly target?: { readonly instanceId: InstanceId; readonly pin: PinKey };
     }
   /** Moves several chips as one undo step; wires between two moved chips bring their bends along. */
   | { readonly type: "moveChips"; readonly chipId: ChipId; readonly moves: readonly Move[] }
