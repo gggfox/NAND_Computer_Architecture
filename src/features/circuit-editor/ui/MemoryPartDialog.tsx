@@ -37,6 +37,18 @@ function OpenMemory({
           value,
         });
       }}
+      onLoadWords={
+        kind.type === "rom"
+          ? (words) => {
+              editor.dispatch({
+                type: "loadMemoryWords",
+                chipId: editor.chipId,
+                instanceId,
+                words,
+              });
+            }
+          : undefined
+      }
       onClose={() => {
         session.interaction.store
           .getState()

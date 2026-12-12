@@ -8,5 +8,7 @@ export interface MemoryViewProps {
   readonly lastRead: number | undefined;
   readonly lastWrite: number | undefined;
   readonly onEdit: (address: number, value: number) => void;
+  /** Replaces every word. Only a ROM offers the hex file loader, so a RAM leaves this unset. */
+  readonly onLoadWords?: ((words: readonly MemoryWord[]) => void) | undefined;
   readonly onClose: () => void;
 }

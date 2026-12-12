@@ -19,22 +19,27 @@ const WORD_BITS = 16;
 const HEX = 16;
 const HEX_DIGITS = 4;
 const RAM = `RAM ${String(RAM_WORDS)}x${String(WORD_BITS)}`;
+const ROM_WORDS = 32_768;
+const ROM = `ROM ${String(ROM_WORDS)}x${String(WORD_BITS)}`;
 const WORD = 0xbe_ef;
 
 test.beforeEach(({ browserName, isMobile }) => {
   test.skip(browserName !== "chromium" || isMobile, "The memory view specs run on desktop Chrome");
 });
 
-/** Places one RAM at `SPOT` from the library and stops placing. */
-const placeRam = async (page: Page): Promise<void> => {
+const placePart = async (page: Page, row: string): Promise<void> => {
   await importLibrary(page);
   const tree = await openLibrary(page);
   await libraryRow(tree, "Built-in").click();
-  await libraryRow(tree, RAM).click();
+  await libraryRow(tree, row).click();
   const at = await worldToPage(page, SPOT);
   await page.mouse.click(at.x, at.y);
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Library", exact: true }).click();
+};
+
+const placeRam = async (page: Page): Promise<void> => {
+  await placePart(page, RAM);
 };
 
 const memoryDialog = (page: Page): Locator =>
@@ -81,4 +86,53 @@ test("the Actions menu opens the memory view from the keyboard", async ({ page }
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(actions).toBeFocused();
+});
+
+test("a ROM loads a hex file as one edit, shows the words and refuses a bad file", async ({
+  page,
+}) => {
+  await placePart(page, ROM);
+  const at = await worldToPage(page, { x: SPOT.x + INSIDE.x, y: SPOT.y + INSIDE.y });
+  await page.mouse.dblclick(at.x, at.y);
+  const dialog = page.getByRole("dialog", { name: `Memory of ${ROM}` });
+  await expect(dialog).toBeVisible();
+
+  const choose = async (text: string): Promise<void> => {
+    const chooserEvent = page.waitForEvent("filechooser");
+    await dialog.getByRole("button", { name: "Load hex file", exact: true }).click();
+    const chooser = await chooserEvent;
+    await chooser.setFiles({
+      name: "program.hex",
+      mimeType: "text/plain",
+      buffer: Buffer.from(text),
+    });
+  };
+
+  await choose("// small program\nBEEF 0001\n@5 00FF\n");
+  await expect(dialog.getByRole("status").first()).toContainText(
+    "Loaded 3 words from program.hex.",
+  );
+  await expect(dialog.getByRole("textbox", { name: /^Value at address 0+$/u })).toHaveValue("BEEF");
+  await expect(dialog.getByRole("textbox", { name: /^Value at address 0*5$/u })).toHaveValue(
+    "00FF",
+  );
+  expect(await violations(page)).toEqual([]);
+
+  await choose("1\nXYZ\n");
+  await expect(dialog.getByRole("status").first()).toContainText("Line 2: XYZ is not a hex word.");
+  await expect(dialog.getByRole("textbox", { name: /^Value at address 0+$/u })).toHaveValue("BEEF");
+
+  await choose("10000\n");
+  await expect(dialog.getByRole("status").first()).toContainText(
+    "Line 1: 10000 does not fit in 16 bits.",
+  );
+
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  const file = await exportedProject(page);
+  const main = file.project.chips.find((chip) => chip.name === "Main");
+  expect(main?.draft.instances.find((item) => item.kind.type === "rom")?.kind.words).toEqual([
+    { address: 0, value: 0xbe_ef },
+    { address: 1, value: 1 },
+    { address: 5, value: 0xff },
+  ]);
 });

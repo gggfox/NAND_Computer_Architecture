@@ -7,6 +7,7 @@ import { Button, ModalDialog, StatusMessages, TextInput } from "~/shared/ui";
 
 import { parseHex } from "../domain/hex";
 import { pageAt, pageOf } from "../domain/pages";
+import { LoadHex } from "./LoadHex";
 import { MemoryTable } from "./MemoryTable";
 import type { MemoryViewProps } from "./props";
 
@@ -80,6 +81,9 @@ export function MemoryView(props: Readonly<MemoryViewProps>): ReactNode {
           {m.memory_next()}
         </Button>
       </nav>
+      {props.onLoadWords === undefined ? undefined : (
+        <LoadHex wordWidth={spec.wordWidth} size={spec.size} onLoad={props.onLoadWords} />
+      )}
       <GoTo size={spec.size} onGo={setPage} />
       <StatusMessages messages={[m.memory_page({ page: index + 1, count })]} />
       <Button onPress={onClose}>{m.dialog_close()}</Button>
