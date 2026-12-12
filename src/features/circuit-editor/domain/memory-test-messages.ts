@@ -1,5 +1,4 @@
 import { m } from "~/i18n/paraglide/messages";
-import { assertNever } from "~/shared/assert-never";
 
 import type { MemoryTestFailure, MemoryTestPhase } from "./memory-test";
 
@@ -11,32 +10,22 @@ const PHASES = {
 } satisfies Record<MemoryTestPhase, () => string>;
 
 export const memoryTestFailureMessage = (failure: MemoryTestFailure): string => {
-  switch (failure.type) {
-    case "MissingPins": {
-      return m.memory_test_missing_pins({ pins: failure.missing.join(", ") });
-    }
-    case "WrongWidth": {
-      return m.memory_test_wrong_width({ pin: failure.pin, bits: failure.expected });
-    }
-    case "NotRunnable": {
-      return m.memory_test_not_runnable();
-    }
-    case "Unstable": {
-      return m.memory_test_unstable({
-        phase: PHASES[failure.phase](),
-        address: failure.address,
-      });
-    }
-    case "Mismatch": {
-      return m.memory_test_mismatch({
-        phase: PHASES[failure.phase](),
+  if (failure.type === "MissingPins") {
+    return m.memory_test_missing_pins({ pins: failure.missing.join(", ") });
+  }
+  if (failure.type === "WrongWidth") {
+    return m.memory_test_wrong_width({ pin: failure.pin, bits: failure.expected });
+  }
+  if (failure.type === "NotRunnable") {
+    return m.memory_test_not_runnable();
+  }
+  const phase = PHASES[failure.phase]();
+  return failure.type === "Unstable"
+    ? m.memory_test_unstable({ phase, address: failure.address })
+    : m.memory_test_mismatch({
+        phase,
         address: failure.address,
         expected: failure.expected,
         actual: failure.actual,
       });
-    }
-    default: {
-      return assertNever(failure);
-    }
-  }
 };

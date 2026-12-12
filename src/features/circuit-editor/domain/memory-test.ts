@@ -46,6 +46,7 @@ interface Pins {
   readonly load: IoSlot;
   readonly address: IoSlot;
   readonly out: IoSlot;
+  readonly words: number;
 }
 
 const EMPTY_CIRCUIT: Circuit = { pins: [], instances: [], wires: [] };
@@ -64,7 +65,7 @@ const wordsOf = (width: number): number | undefined => {
   return width === RAM64_PIN_BITS ? RAM64_WORDS : undefined;
 };
 
-const widthIssue = (pins: Pins): MemoryTestFailure | undefined => {
+const widthIssue = (pins: Omit<Pins, "words">): MemoryTestFailure | undefined => {
   const wanted = [
     { pin: "in", slot: pins.data, expected: WORD_BITS },
     { pin: "out", slot: pins.out, expected: WORD_BITS },
@@ -74,9 +75,18 @@ const widthIssue = (pins: Pins): MemoryTestFailure | undefined => {
   if (wrong !== undefined) {
     return { type: "WrongWidth", pin: wrong.pin, expected: wrong.expected };
   }
-  return wordsOf(pins.address.width) === undefined
-    ? { type: "WrongWidth", pin: "address", expected: RAM8_PIN_BITS }
-    : undefined;
+  return undefined;
+};
+
+const withWords = (pins: Omit<Pins, "words">): Result<Pins, MemoryTestFailure> => {
+  const issue = widthIssue(pins);
+  const words = wordsOf(pins.address.width);
+  if (issue !== undefined) {
+    return err(issue);
+  }
+  return words === undefined
+    ? err({ type: "WrongWidth", pin: "address", expected: RAM8_PIN_BITS })
+    : ok({ ...pins, words });
 };
 
 const findPins = (circuit: Circuit): Result<Pins, MemoryTestFailure> => {
@@ -91,9 +101,7 @@ const findPins = (circuit: Circuit): Result<Pins, MemoryTestFailure> => {
       missing: REQUIRED.filter((name) => found[name] === undefined),
     });
   }
-  const pins = { data, load, address, out };
-  const issue = widthIssue(pins);
-  return issue === undefined ? ok(pins) : err(issue);
+  return withWords({ data, load, address, out });
 };
 
 const setSlot = (engine: Engine, slot: IoSlot, value: number): void => {
@@ -172,7 +180,8 @@ const firstFailure = (steps: readonly Step[]): Failure => {
 
 interface Plan {
   readonly runner: Runner;
-  readonly model: number[];
+  /** Addresses the test has overwritten with the inverted word. */
+  readonly flipped: Set<number>;
 }
 
 interface Write {
@@ -188,18 +197,19 @@ const writeStep =
     runner.store(write);
 
 const readStep =
-  ({ runner, model }: Plan, phase: MemoryTestPhase, address: number): Step =>
+  (plan: Plan, phase: MemoryTestPhase, address: number): Step =>
   () =>
-    runner.check(phase, address, model[address] ?? 0);
+    plan.runner.check(phase, address, wordAt(plan, address));
 
-const wordAt = ({ model }: Plan, address: number): number => model[address] ?? 0;
+const wordAt = ({ flipped }: Plan, address: number): number =>
+  flipped.has(address) ? invert(memoryTestValue(address)) : memoryTestValue(address);
 
 const neighbours = (plan: Plan, address: number, bits: number): readonly Step[] => {
   const around = Array.from({ length: bits }, (_unused, bit) => address ^ (1 << bit));
   const value = invert(memoryTestValue(address));
   return [
     () => {
-      plan.model[address] = value;
+      plan.flipped.add(address);
       return plan.runner.store({ phase: "neighbour", address, value, load: 1 });
     },
     readStep(plan, "neighbour", address),
@@ -210,7 +220,7 @@ const neighbours = (plan: Plan, address: number, bits: number): readonly Step[] 
 /** Writes distinct words, reads them back, then checks that no write changes another word. */
 const sequence = (words: number, runner: Runner): Failure => {
   const addresses = Array.from({ length: words }, (_unused, address) => address);
-  const plan: Plan = { runner, model: addresses.map((address) => memoryTestValue(address)) };
+  const plan: Plan = { runner, flipped: new Set() };
   const bits = Math.log2(words);
   return firstFailure([
     ...addresses.map((address) =>
@@ -248,7 +258,7 @@ const execute = (
   seed: number,
   pins: Pins,
 ): Result<MemoryTestPass, MemoryTestFailure> => {
-  const words = wordsOf(pins.address.width) ?? RAM8_WORDS;
+  const { words } = pins;
   const failure = sequence(words, createRunner(createEngine(netlist, seed), pins));
   return failure === undefined ? ok({ words }) : err(failure);
 };
