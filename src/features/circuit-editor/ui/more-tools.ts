@@ -9,6 +9,7 @@ const MORE_TOOLS = [
   "tidyWires",
   "suggestWires",
   "showHelp",
+  "memoryTest",
   "export",
   "import",
 ] as const;
@@ -20,6 +21,7 @@ const LABELS: Readonly<Record<MoreTool, () => string>> = {
   tidyWires: m.tidy_wires,
   suggestWires: m.suggest_wires,
   showHelp: m.keyboard_shortcuts,
+  memoryTest: m.memory_test_open,
   export: m.export,
   import: m.import,
 };
@@ -32,6 +34,7 @@ export const moreToolEntries = (): readonly MenuEntry[] =>
 export interface MoreToolHandlers {
   readonly send: (command: InteractionCommand) => void;
   readonly openWireColor: () => void;
+  readonly openMemoryTest: () => void;
   readonly exportProject: () => void;
   readonly pickFile: () => void;
 }
@@ -47,6 +50,9 @@ const actionOf = (id: string, handlers: MoreToolHandlers): (() => void) | undefi
       return () => {
         handlers.send({ type: id });
       };
+    }
+    case "memoryTest": {
+      return handlers.openMemoryTest;
     }
     case "export": {
       return handlers.exportProject;

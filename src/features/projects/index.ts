@@ -46,6 +46,7 @@ export {
   type Migration,
   type MigrationChain,
 } from "./domain/migrations";
+export { isMemoryUnlocked, unlockMemory } from "./domain/memory-unlock";
 export { isHexColor, WIRE_COLORS, type WireColor } from "./domain/model";
 export {
   MEMORY_PIN,

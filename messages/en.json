@@ -455,5 +455,22 @@
   "memory_goto_label": "Go to address (hex)",
   "memory_goto_button": "Go",
   "memory_error_not_hex": "Use hex digits, for example 1F.",
-  "memory_error_value": "Use up to {digits} hex digits that fit the word."
+  "memory_error_value": "Use up to {digits} hex digits that fit the word.",
+  "memory_test_title": "Memory test",
+  "memory_test_open": "Memory test",
+  "memory_test_intro": "Build a RAM8 or a RAM64 from NAND. Give the open chip these pins: in (16 bits), load (1 bit), address (4 bits for RAM8, 8 bits for RAM64) and out (16 bits). Then run the test.",
+  "memory_test_run": "Run memory test",
+  "memory_test_close": "Close",
+  "memory_test_unlocked": "Built-in memory parts are unlocked.",
+  "memory_test_passed": "The chip passed the test for {words} words.",
+  "memory_test_missing_pins": "The chip has no pin named: {pins}.",
+  "memory_test_wrong_width": "Pin {pin} needs a width of {bits}.",
+  "memory_test_not_runnable": "The chip cannot run yet. Fix the wiring first.",
+  "memory_test_unstable": "The chip did not settle at step {phase}, address {address}.",
+  "memory_test_mismatch": "Step {phase}, address {address}: expected {expected}, got {actual}.",
+  "memory_test_phase_write": "write",
+  "memory_test_phase_read": "read back",
+  "memory_test_phase_no_load": "write without load",
+  "memory_test_phase_neighbour": "write beside other words",
+  "memory_locked_hint": "Locked. Build a RAM8 or a RAM64 from NAND and pass the memory test to unlock this part."
 }

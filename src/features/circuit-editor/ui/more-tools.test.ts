@@ -7,6 +7,7 @@ const handlersOf = () => {
   const handlers = {
     send: vi.fn<MoreToolHandlers["send"]>(),
     openWireColor: vi.fn<MoreToolHandlers["openWireColor"]>(),
+    openMemoryTest: vi.fn<MoreToolHandlers["openMemoryTest"]>(),
     exportProject: vi.fn<MoreToolHandlers["exportProject"]>(),
     pickFile: vi.fn<MoreToolHandlers["pickFile"]>(),
   };
@@ -20,6 +21,7 @@ describe("moreToolEntries", () => {
       "tidyWires",
       "suggestWires",
       "showHelp",
+      "memoryTest",
       "export",
       "import",
     ]);
@@ -31,6 +33,7 @@ describe("moreToolEntries", () => {
       "Tidy wires",
       "Suggest wires",
       "Keyboard shortcuts",
+      "Memory test",
       "Export",
       "Import",
     ]);
@@ -52,6 +55,12 @@ describe("runMoreTool", () => {
     runMoreTool("wireColor", handlers);
     expect(handlers.openWireColor).toHaveBeenCalledOnce();
     expect(handlers.send).not.toHaveBeenCalled();
+  });
+
+  it("opens the memory test dialog", () => {
+    const handlers = handlersOf();
+    runMoreTool("memoryTest", handlers);
+    expect(handlers.openMemoryTest).toHaveBeenCalledOnce();
   });
 
   it("exports the project", () => {

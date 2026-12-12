@@ -455,5 +455,22 @@
   "memory_goto_label": "Ir a la dirección (hex)",
   "memory_goto_button": "Ir",
   "memory_error_not_hex": "Usa dígitos hexadecimales, por ejemplo 1F.",
-  "memory_error_value": "Usa hasta {digits} dígitos hexadecimales que quepan en la palabra."
+  "memory_error_value": "Usa hasta {digits} dígitos hexadecimales que quepan en la palabra.",
+  "memory_test_title": "Prueba de memoria",
+  "memory_test_open": "Prueba de memoria",
+  "memory_test_intro": "Construye una RAM8 o una RAM64 con NAND. Da al chip abierto estos pines: in (16 bits), load (1 bit), address (4 bits para RAM8, 8 bits para RAM64) y out (16 bits). Después ejecuta la prueba.",
+  "memory_test_run": "Ejecutar prueba de memoria",
+  "memory_test_close": "Cerrar",
+  "memory_test_unlocked": "Las piezas de memoria integradas están desbloqueadas.",
+  "memory_test_passed": "El chip pasó la prueba de {words} palabras.",
+  "memory_test_missing_pins": "El chip no tiene un pin llamado: {pins}.",
+  "memory_test_wrong_width": "El pin {pin} necesita un ancho de {bits}.",
+  "memory_test_not_runnable": "El chip aún no puede ejecutarse. Corrige primero el cableado.",
+  "memory_test_unstable": "El chip no se estabilizó en el paso {phase}, dirección {address}.",
+  "memory_test_mismatch": "Paso {phase}, dirección {address}: se esperaba {expected}, se obtuvo {actual}.",
+  "memory_test_phase_write": "escritura",
+  "memory_test_phase_read": "lectura",
+  "memory_test_phase_no_load": "escritura sin load",
+  "memory_test_phase_neighbour": "escritura junto a otras palabras",
+  "memory_locked_hint": "Bloqueada. Construye una RAM8 o una RAM64 con NAND y pasa la prueba de memoria para desbloquear esta pieza."
 }
