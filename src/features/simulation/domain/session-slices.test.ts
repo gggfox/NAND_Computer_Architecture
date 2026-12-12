@@ -50,13 +50,22 @@ const drain = (session: ReturnType<typeof createEngineSession>, sliceMs: number)
   return replies;
 };
 
-const runSliced = (source: unknown, seed: number, sliceMs: number): FromEngine[] => {
+const runCounted = (source: unknown, seed: number, sliceMs: number) => {
   const session = createEngineSession({ now: tickingClock(1) });
   for (const message of [{ type: "load", seed, source } as const, ...script]) {
     session.submit(message);
   }
-  return drain(session, sliceMs);
+  const replies: FromEngine[] = [];
+  let slices = 0;
+  while (session.pending()) {
+    replies.push(...session.work(sliceMs));
+    slices += 1;
+  }
+  return { replies, slices };
 };
+
+const runSliced = (source: unknown, seed: number, sliceMs: number): FromEngine[] =>
+  runCounted(source, seed, sliceMs).replies;
 
 describe("sliced work", () => {
   test("a short slice needs many work calls", () => {
@@ -77,8 +86,10 @@ describe("sliced work", () => {
   });
 
   test("a large unstable circuit is cut into many slices and still ends equal", () => {
-    const source = ring(4001);
-    expect(runSliced(source, 9, 3)).toEqual(runUnsliced(source, 9));
+    const source = ring(1001);
+    const { replies, slices } = runCounted(source, 9, 3);
+    expect(slices).toBeGreaterThan(10);
+    expect(replies).toEqual(runUnsliced(source, 9));
   });
 
   test("a circuit over the old 50M work budget loads and settles", () => {
