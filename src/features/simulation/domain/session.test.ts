@@ -85,7 +85,7 @@ describe("createEngineSession errors", () => {
 
   test.each([{ type: "setInput", index: 0, value: 1 }, { type: "nope" }, 42] as const)(
     "%o without a loaded engine or malformed is BadMessage",
-    (message) => {
+    (message: unknown) => {
       expect(createEngineSession().handle(message)).toEqual({
         type: "error",
         error: { type: "BadMessage" },

@@ -1,4 +1,4 @@
-import { findChip } from "~/features/projects";
+import { findChip, memoryPins } from "~/features/projects";
 import type {
   BitWidth,
   ChipInstance,
@@ -37,8 +37,7 @@ const TAB_SIZE = 12;
 const TAB_MARGIN = 8;
 const NAND_OUT = 2;
 
-/** A 1-, 4-, 8- or 16-bit pin takes 2, 3, 4 or 5 cells. */
-const SLOT_CELLS: Readonly<Record<BitWidth, number>> = { 1: 2, 4: 3, 8: 4, 16: 5 };
+const SLOT_CELLS: Readonly<Record<BitWidth, number>> = { 1: 2, 4: 3, 8: 4, 16: 5, 32: 6 };
 
 export interface Size {
   readonly width: number;
@@ -124,6 +123,12 @@ const pinSpecs = ({ project, circuit }: LayoutSource, kind: InstanceKind): reado
     }
     case "merge": {
       return [...bits(kind.width, "left", 0), bus(spec(kind.width, "out", "right"), kind.width)];
+    }
+    case "ram":
+    case "rom": {
+      return memoryPins(kind).map((pin) =>
+        bus(spec(pin.number, pin.name, pin.role === "sink" ? "left" : "right"), pin.width),
+      );
     }
     case "pin": {
       return piecePins(circuit, kind.pinId);

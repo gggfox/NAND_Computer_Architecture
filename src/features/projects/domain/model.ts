@@ -1,3 +1,4 @@
+import { createMemory, WORD_WIDTHS } from "~/features/simulation";
 import {
   ChipIdSchema,
   FolderIdSchema,
@@ -17,8 +18,9 @@ export type Point = z.infer<typeof PointSchema>;
 const NIBBLE = 4;
 const BYTE = 8;
 const WORD = 16;
+const LONG_WORD = 32;
 
-const BitWidthSchema = z.literal([1, NIBBLE, BYTE, WORD]);
+const BitWidthSchema = z.literal([1, NIBBLE, BYTE, WORD, LONG_WORD]);
 export type BitWidth = z.infer<typeof BitWidthSchema>;
 
 const BusWidthSchema = z.literal([NIBBLE, BYTE, WORD]);
@@ -37,7 +39,7 @@ const PinDefSchema = z
   .readonly();
 export type PinDef = z.infer<typeof PinDefSchema>;
 
-const MAX_BIT_INDEX = 15;
+const MAX_BIT_INDEX = 31;
 
 /** A built-in part's pin number, or a custom chip's pin by id (ADR 39). */
 const PinKeySchema = z.union([z.number().int().nonnegative(), PinIdSchema]);
@@ -52,12 +54,37 @@ const PinRefSchema = z
   .readonly();
 export type PinRef = z.infer<typeof PinRefSchema>;
 
+const MemoryWordSchema = z
+  .object({ address: z.number().int().nonnegative(), value: z.number().int().nonnegative() })
+  .readonly();
+
+/** Only the words that are not 0 are saved; `createMemory` checks every word against the size and width. */
+const memoryKind = <Type extends "ram" | "rom">(type: Type) =>
+  z
+    .object({
+      type: z.literal(type),
+      wordWidth: z.literal(WORD_WIDTHS),
+      size: z.number().int(),
+      words: z.array(MemoryWordSchema).readonly(),
+    })
+    .superRefine((kind, context) => {
+      const memory = createMemory(
+        { kind: type, wordWidth: kind.wordWidth, size: kind.size },
+        kind.words,
+      );
+      if (!memory.ok) {
+        context.addIssue({ code: "custom", message: memory.error.type });
+      }
+    });
+
 const InstanceKindSchema = z
   .discriminatedUnion("type", [
     z.object({ type: z.literal("nand") }),
     z.object({ type: z.literal("clock") }),
     z.object({ type: z.literal("split"), width: BusWidthSchema }),
     z.object({ type: z.literal("merge"), width: BusWidthSchema }),
+    memoryKind("ram"),
+    memoryKind("rom"),
     z.object({ type: z.literal("pin"), pinId: PinIdSchema }),
     z.object({ type: z.literal("custom"), chipId: ChipIdSchema }),
   ])

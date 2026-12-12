@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import { newPinId } from "~/shared/ids";
 
 import { newChip, piece, pinDef, pinPiece, projectWith } from "./builders";
+import { memoryAddressWidth } from "./memory-pins";
 import type { ChipInstance, Circuit, PinKey } from "./model";
 import { endpointInfo, pinKeys } from "./pins";
 
@@ -134,5 +135,49 @@ describe("pinKeys", () => {
     expect(keys(pieces.draftOnly)).toEqual([]);
     const missing = piece({ type: "custom", chipId: newChip("gone").id });
     expect(keys(missing)).toEqual([]);
+  });
+});
+
+describe("memory parts", () => {
+  const memoryProject = projectWith("p", [newChip("Main")]);
+  const circuit: Circuit = { pins: [], instances: [], wires: [] };
+  const ram = piece({ type: "ram", wordWidth: 32, size: 16_384, words: [] });
+  const rom = piece({ type: "rom", wordWidth: 8, size: 16, words: [] });
+
+  test("a RAM has address, data in, write, clock and data out", () => {
+    expect(pinKeys(memoryProject, ram)).toEqual([0, 1, 2, 3, 4]);
+    expect([0, 1, 2, 3, 4, 5].map((pin) => endpointInfo(memoryProject, circuit, ram, pin))).toEqual(
+      [
+        { role: "sink", width: 16 },
+        { role: "sink", width: 32 },
+        { role: "sink", width: 1 },
+        { role: "sink", width: 1 },
+        { role: "source", width: 32 },
+        undefined,
+      ],
+    );
+  });
+
+  test("a ROM has address and data out only", () => {
+    expect(pinKeys(memoryProject, rom)).toEqual([0, 1]);
+    expect([0, 1, 2].map((pin) => endpointInfo(memoryProject, circuit, rom, pin))).toEqual([
+      { role: "sink", width: 4 },
+      { role: "source", width: 8 },
+      undefined,
+    ]);
+  });
+
+  test.each([
+    [1, 1],
+    [2, 1],
+    [3, 4],
+    [16, 4],
+    [17, 8],
+    [256, 8],
+    [257, 16],
+    [32_768, 16],
+    [100_000, 16],
+  ])("a memory of %d words has a %d-bit address", (size, width) => {
+    expect(memoryAddressWidth(size)).toBe(width);
   });
 });

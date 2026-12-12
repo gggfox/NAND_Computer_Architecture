@@ -47,6 +47,13 @@ export {
   type MigrationChain,
 } from "./domain/migrations";
 export { isHexColor, WIRE_COLORS, type WireColor } from "./domain/model";
+export {
+  MEMORY_PIN,
+  memoryAddressWidth,
+  memoryPins,
+  type MemoryPartKind,
+  type MemoryPin,
+} from "./domain/memory-pins";
 export { endpointInfo, pinKeys, type EndpointInfo, type PinRole } from "./domain/pins";
 export {
   applySavedVersion,

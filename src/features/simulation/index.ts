@@ -20,6 +20,7 @@ export {
 export {
   compileNetlist,
   type CompileError,
+  type MemorySource,
   type Netlist,
   type NetlistSource,
   type SignalRef,
@@ -31,6 +32,7 @@ export {
   type ToEngine,
 } from "./domain/protocol";
 export {
+  cloneMemory,
   createMemory,
   DEFAULT_WORD_WIDTH,
   MAX_RAM_WORDS,

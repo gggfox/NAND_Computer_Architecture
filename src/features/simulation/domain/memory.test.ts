@@ -1,6 +1,7 @@
 import { assert, describe, expect, test } from "vitest";
 
 import {
+  cloneMemory,
   createMemory,
   MAX_RAM_WORDS,
   MAX_ROM_WORDS,
@@ -177,5 +178,25 @@ describe("ROM", () => {
     expect(rom.read(4)).toBe(0);
     expect(rom.read(0.5)).toBe(0);
     expect(rom.lastRead()).toBeUndefined();
+  });
+});
+
+describe("cloneMemory", () => {
+  test("copies the spec and the words, and then runs apart", () => {
+    const original = must({ kind: "ram", wordWidth: 16, size: 8 }, [{ address: 2, value: 9 }]);
+    const copy = cloneMemory(original);
+    copy.poke(3, 4);
+    expect(copy.spec).toEqual(original.spec);
+    expect(copy.changedWords()).toEqual([
+      { address: 2, value: 9 },
+      { address: 3, value: 4 },
+    ]);
+    expect(original.changedWords()).toEqual([{ address: 2, value: 9 }]);
+  });
+
+  test("does not copy the last read or write", () => {
+    const original = must({ kind: "ram", wordWidth: 8, size: 4 });
+    original.read(1);
+    expect(cloneMemory(original).lastRead()).toBeUndefined();
   });
 });

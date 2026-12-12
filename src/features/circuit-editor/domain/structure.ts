@@ -74,7 +74,13 @@ const labelOf = (scene: Scene, instance: ChipInstance): string => {
 
 const kindOf = (scene: Scene, instance: ChipInstance): PartEntry["kind"] => {
   const part = partOf(scene.circuit, instance);
-  return part === "clock" || part === "split" || part === "merge" ? "other" : part;
+  return part === "clock" ||
+    part === "split" ||
+    part === "merge" ||
+    part === "ram" ||
+    part === "rom"
+    ? "other"
+    : part;
 };
 
 const identityOf = (instance: ChipInstance): Pick<PartEntry, "pinId" | "custom"> => {

@@ -19,8 +19,15 @@ export interface ProbedNetlist {
   readonly slots: readonly ProbeSlot[];
 }
 
-const refKey = (ref: SignalRef): string =>
-  ref.kind === "clock" ? "clock" : `${ref.kind}:${String(ref.index)}`;
+const refKey = (ref: SignalRef): string => {
+  if (ref.kind === "clock") {
+    return "clock";
+  }
+  if (ref.kind === "memory") {
+    return `memory:${String(ref.block)}:${String(ref.bit)}`;
+  }
+  return `${ref.kind}:${String(ref.index)}`;
+};
 
 /**
  * Appends each distinct probed signal to the netlist's outputs, after the open chip's own outputs,

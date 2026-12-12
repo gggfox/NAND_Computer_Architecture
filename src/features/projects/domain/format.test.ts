@@ -94,7 +94,7 @@ const corruptions: readonly (readonly [string, Corrupt])[] = [
   ["a pin piece without a definition", dropFirstPinDef],
   ["a pin definition with two pieces", duplicateFirstPinPiece],
   ["split width 2", withFirstInstanceKind({ type: "split", width: 2 })],
-  ["a bit index of 16", withFirstWireFromBit(16)],
+  ["a bit index of 32", withFirstWireFromBit(32)],
   ["wire bitWidth 3", withFirstWireWidth(3)],
   ["color 'red'", withChipColor("red")],
   [

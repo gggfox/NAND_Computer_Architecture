@@ -141,6 +141,15 @@ const buildMemory = ({ kind, wordWidth, size }: MemorySpec): Memory => {
   };
 };
 
+/** A new memory with the same spec and the same words; the last read and write are not copied. */
+export const cloneMemory = (memory: Memory): Memory => {
+  const copy = buildMemory(memory.spec);
+  for (const { address, value } of memory.changedWords()) {
+    copy.poke(address, value);
+  }
+  return copy;
+};
+
 /**
  * A word memory with no ISA knowledge (ADR 23, ADR 58). It keeps only the words that are not 0,
  * so a 16K RAM costs nothing until written. `preset` loads a ROM image or a saved RAM.

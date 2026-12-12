@@ -146,7 +146,10 @@ export const referenceOutputs = (
     if (ref.kind === "input") {
       return inputs[ref.index] ?? 0;
     }
-    return ref.kind === "clock" ? clock : (nandValues[ref.index] ?? 0);
+    if (ref.kind === "clock") {
+      return clock;
+    }
+    return ref.kind === "nand" ? (nandValues[ref.index] ?? 0) : 0;
   };
   for (const nand of source.nands) {
     nandValues.push(valueOf(nand.a) & valueOf(nand.b) ? 0 : 1);

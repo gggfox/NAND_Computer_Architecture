@@ -145,6 +145,34 @@ describe("layoutOf built-ins", () => {
   });
 });
 
+describe("layoutOf memory parts", () => {
+  it("a RAM has inputs on the left and data out on the right", () => {
+    const layout = layoutOf(
+      sourceWith([]),
+      piece({ type: "ram", wordWidth: 32, size: 16_384, words: [] }),
+    );
+    expect(layout.pins.map((pin) => [pin.key, pin.label, pin.side])).toEqual([
+      [0, "addr[16]", "left"],
+      [1, "in[32]", "left"],
+      [2, "write", "left"],
+      [3, "clock", "left"],
+      [4, "out[32]", "right"],
+    ]);
+    expect(layout.rect.height).toBe((5 + 6 + 2 + 2) * PIN_CELL);
+  });
+
+  it("a ROM has an address and data out", () => {
+    const layout = layoutOf(
+      sourceWith([]),
+      piece({ type: "rom", wordWidth: 8, size: 16, words: [] }),
+    );
+    expect(layout.pins.map((pin) => [pin.key, pin.label])).toEqual([
+      [0, "addr[4]"],
+      [1, "out[8]"],
+    ]);
+  });
+});
+
 describe("layoutOf pin pieces", () => {
   it("an input drives from its right edge, an output is entered from its left", () => {
     const input = pinDef("A", "input");
