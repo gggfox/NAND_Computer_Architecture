@@ -42,6 +42,13 @@ export type EditorAction =
       readonly address: number;
       readonly value: number;
     }
+  /** Replaces all saved words of a RAM or ROM part in one undo step; a word not listed becomes 0. */
+  | {
+      readonly type: "loadMemoryWords";
+      readonly chipId: ChipId;
+      readonly instanceId: InstanceId;
+      readonly words: readonly { readonly address: number; readonly value: number }[];
+    }
   /** Moves several chips as one undo step; wires between two moved chips bring their bends along. */
   | { readonly type: "moveChips"; readonly chipId: ChipId; readonly moves: readonly Move[] }
   /** Deletes a selection as one undo step: the wires, then the chips (with their wires). */
