@@ -205,6 +205,7 @@ export const ProjectSchema = z
     chips: z.array(ChipSchema).min(1).readonly(),
     lastOpenedChipId: ChipIdSchema,
     folders: z.array(FolderSchema).readonly(),
+    memoryUnlocked: z.boolean().optional(),
   })
   .superRefine((project, context) => {
     const ids = new Set(project.chips.map((chip) => chip.id));
