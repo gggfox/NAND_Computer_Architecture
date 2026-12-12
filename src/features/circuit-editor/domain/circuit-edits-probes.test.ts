@@ -5,7 +5,7 @@ import type { Project } from "~/features/projects";
 
 import { removeChip, setProbe } from "./circuit-edits";
 import { nandPiece, twoChips } from "./circuit-edits.fixtures";
-import { liveTags, tagValues } from "./probe-tags";
+import { liveTags, tagValues, withTagsKept } from "./probe-tags";
 
 const setup = () => {
   const base = twoChips();
@@ -77,5 +77,21 @@ describe("tagValues", () => {
     ];
     const levels = new Map([[`${target.instanceId}:${String(target.pin)}`, 7]]);
     expect(tagValues(tags, levels)).toEqual(new Map([["A", 7]]));
+  });
+});
+
+describe("withTagsKept", () => {
+  it("returns the same chip when it has no tags or every tag is live", () => {
+    const { host, target } = setup();
+    expect(withTagsKept(host)).toBe(host);
+    const tagged = { ...host, probes: [{ name: "A", ...target }] };
+    expect(withTagsKept(tagged)).toBe(tagged);
+  });
+
+  it("drops the tags of parts that are gone", () => {
+    const { host, target } = setup();
+    const stale = { name: "D", instanceId: nandPiece().id, pin: 0 };
+    const tagged = { ...host, probes: [{ name: "A", ...target }, stale] };
+    expect(withTagsKept(tagged).probes).toEqual([{ name: "A", ...target }]);
   });
 });
