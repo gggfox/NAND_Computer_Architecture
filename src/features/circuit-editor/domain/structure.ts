@@ -26,6 +26,8 @@ export interface PartEntry {
   readonly kind: "input" | "output" | "nand" | "custom" | "other";
   readonly pinId?: PinId;
   readonly custom?: ChipId;
+  /** A RAM or ROM part: it has a memory view. */
+  readonly memory?: true;
   readonly pins: readonly PinEntry[];
 }
 
@@ -83,10 +85,13 @@ const kindOf = (scene: Scene, instance: ChipInstance): PartEntry["kind"] => {
     : part;
 };
 
-const identityOf = (instance: ChipInstance): Pick<PartEntry, "pinId" | "custom"> => {
+const identityOf = (instance: ChipInstance): Pick<PartEntry, "pinId" | "custom" | "memory"> => {
   const { kind } = instance;
   if (kind.type === "pin") {
     return { pinId: kind.pinId };
+  }
+  if (kind.type === "ram" || kind.type === "rom") {
+    return { memory: true };
   }
   return kind.type === "custom" ? { custom: kind.chipId } : {};
 };

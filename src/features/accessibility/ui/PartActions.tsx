@@ -23,7 +23,7 @@ export type PartDialog =
   | { readonly kind: "recolor"; readonly chipId: ChipId; readonly color: string };
 
 /** Delete, Duplicate, Array and the four moves for every part. Chip entries only for custom chips. */
-export const partEntries = (isCustom: boolean): readonly MenuEntry[] => [
+export const partEntries = (isCustom: boolean, hasMemory = false): readonly MenuEntry[] => [
   { id: "delete", label: m.chip_menu_delete() },
   { id: "duplicate", label: m.chip_menu_duplicate() },
   { id: "array", label: m.chip_menu_array() },
@@ -38,6 +38,7 @@ export const partEntries = (isCustom: boolean): readonly MenuEntry[] => [
         { id: "lookInside", label: m.chip_menu_look_inside() },
       ]
     : []),
+  ...(hasMemory ? [{ id: "viewMemory", label: m.chip_menu_view_memory() }] : []),
 ];
 
 /** One grid step for each move entry: columns and rows. */
@@ -103,10 +104,23 @@ export const runPartAction = (
     type: "command",
     command: { type: "selectItems", instanceIds: [part.instanceId], wireIds: [] },
   });
+  if (id === "viewMemory") {
+    session.interaction.store.getState().send({
+      type: "command",
+      command: { type: "openMemory", instanceId: part.instanceId },
+    });
+    return undefined;
+  }
   if (sendCanvasCommand(session, id) || part.custom === undefined) {
     return undefined;
   }
   return customAction(session, part.custom, id);
+};
+
+/** Whether the entry opened a dialog of the canvas: the Array or the memory view. */
+const canvasDialogOpen = (session: EditorSession, id: string): boolean => {
+  const { arraying, memory } = session.interaction.store.getState();
+  return (id === "array" && arraying === true) || (id === "viewMemory" && memory !== undefined);
 };
 
 /** The actions of one part as a menu button; each dialog saves as one edit (ADR 8). */
@@ -124,14 +138,14 @@ export function PartActions({ part }: PartActionsProps): ReactNode {
       <MenuButton
         label={m.part_actions_label({ part: part.label })}
         buttonRef={focus.register}
-        entries={partEntries(part.custom !== undefined)}
+        entries={partEntries(part.custom !== undefined, part.memory === true)}
         onAction={(id) => {
           if (id === "delete") {
             focus.prepareRemoval();
           }
           setDialog(runPartAction(session, part, id));
-          // The Array dialog belongs to the canvas. It gives focus back to this button.
-          if (id === "array" && session.interaction.store.getState().arraying === true) {
+          // The Array and memory dialogs belong to the canvas. It gives focus back to this button.
+          if (canvasDialogOpen(session, id)) {
             setFocusReturn({ find: focus.element });
           }
         }}

@@ -168,3 +168,15 @@ export const prune = (selection: Selection, scene: Scene): Selection => {
     ? selection
     : { instances: new Set(instances), wires: new Set(wires), pins };
 };
+
+/** The chip the keys act on: the focused chip when it is selected, else a lone selected chip. */
+export const targetChip = (state: {
+  readonly focus?: InstanceId | undefined;
+  readonly selection: Selection;
+}): InstanceId | undefined => {
+  if (state.focus !== undefined && state.selection.instances.has(state.focus)) {
+    return state.focus;
+  }
+  const [only, ...more] = state.selection.instances;
+  return more.length === 0 ? only : undefined;
+};

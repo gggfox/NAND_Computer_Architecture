@@ -34,6 +34,14 @@ export type EditorAction =
       readonly position: Point;
     }
   | { readonly type: "removeChip"; readonly chipId: ChipId; readonly instanceId: InstanceId }
+  /** Sets one word of a RAM or ROM part's saved words; a value of 0 clears the word. */
+  | {
+      readonly type: "setMemoryWord";
+      readonly chipId: ChipId;
+      readonly instanceId: InstanceId;
+      readonly address: number;
+      readonly value: number;
+    }
   /** Moves several chips as one undo step; wires between two moved chips bring their bends along. */
   | { readonly type: "moveChips"; readonly chipId: ChipId; readonly moves: readonly Move[] }
   /** Deletes a selection as one undo step: the wires, then the chips (with their wires). */
@@ -156,6 +164,7 @@ export type EditorAction =
 export type EditorError =
   | { readonly type: "InstanceNotFound"; readonly instanceId: InstanceId }
   | { readonly type: "DuplicateInstance"; readonly instanceId: InstanceId }
+  | { readonly type: "InvalidMemoryWord"; readonly address: number; readonly value: number }
   | { readonly type: "WireNotFound"; readonly wireId: WireId }
   | { readonly type: "DuplicateWire"; readonly wireId: WireId }
   | { readonly type: "PinNotFound"; readonly pinId: PinId }

@@ -37,6 +37,8 @@ export type Gesture =
       readonly kind: PointerKind;
       readonly modifiers: Modifiers;
     }
+  /** A double-click or double-tap: it opens the memory view of a RAM or ROM part. */
+  | { readonly type: "doubleTap"; readonly point: Point }
   | { readonly type: "longPress"; readonly point: Point; readonly kind: PointerKind }
   | { readonly type: "contextMenu"; readonly point: Point }
   | {

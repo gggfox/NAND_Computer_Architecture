@@ -5,6 +5,7 @@ import { done, selected, withoutOverlays } from "./interaction";
 import type { InteractionContext, InteractionState, Interpreted } from "./interaction";
 import { onDragCancel, onDragEnd, onDragMove, onDragStart } from "./interaction-drag";
 import { chipOf, hitAt } from "./interaction-hits";
+import { onDoubleTap } from "./interaction-memory";
 import { openCanvasMenu, openWireMenu, withMenu } from "./interaction-menus";
 import { onTap } from "./interaction-tap";
 import { selectInstances } from "./selection";
@@ -129,6 +130,7 @@ const HANDLERS: Handlers = {
   hover: onHover,
   hoverEnd: (state) => onHoverEnd(state),
   tap: onTap,
+  doubleTap: onDoubleTap,
   longPress: onLongPress,
   contextMenu: onContextMenu,
   dragStart: onDragStart,

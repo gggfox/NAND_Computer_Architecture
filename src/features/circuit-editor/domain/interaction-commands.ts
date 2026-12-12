@@ -20,6 +20,7 @@ import {
   EMPTY_SELECTION,
   isEmpty,
   selectInstances,
+  targetChip,
   withInnerWires,
 } from "./selection";
 
@@ -175,21 +176,12 @@ const fit = (state: InteractionState, context: InteractionContext): Interpreted 
   );
 };
 
-/** The chip the keys act on: the focused chip when it is selected, else a lone selected chip. */
-const target = (state: InteractionState): InstanceId | undefined => {
-  if (state.focus !== undefined && state.selection.instances.has(state.focus)) {
-    return state.focus;
-  }
-  const [only, ...more] = state.selection.instances;
-  return more.length === 0 ? only : undefined;
-};
-
 /** The chip menu for a chip selection; with no chip selected, the wire or canvas menu. */
 const openMenu = (state: InteractionState, context: InteractionContext): Interpreted => {
   if (state.selection.instances.size === 0) {
     return openMenuByKey(state, context);
   }
-  const instanceId = target(state);
+  const instanceId = targetChip(state);
   const rect = instanceId === undefined ? undefined : rectOfChip(context, instanceId);
   if (instanceId === undefined || rect === undefined) {
     return done(state);
@@ -204,7 +196,7 @@ const nextPin = (
   command: Of<"nextPin">,
   context: InteractionContext,
 ): Interpreted => {
-  const instanceId = target(state);
+  const instanceId = targetChip(state);
   const instance = context.scene.circuit.instances.find((item) => item.id === instanceId);
   const pins = instance === undefined ? [] : layoutIn(context.scene, instance).pins;
   const at =

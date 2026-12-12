@@ -123,6 +123,15 @@ const createFeeder = (options: PointerInputOptions) => {
   };
 };
 
+/** A double-click or double-tap becomes a `doubleTap` gesture. */
+const doubleClick =
+  (element: HTMLElement, options: PointerInputOptions) =>
+  (event: Event): void => {
+    if (event instanceof MouseEvent) {
+      options.onGesture({ type: "doubleTap", point: pointIn(element, event) });
+    }
+  };
+
 type Listeners = Readonly<Record<string, (event: Event) => void>>;
 
 const listenersFor = (
@@ -163,6 +172,7 @@ const listenersFor = (
     // A mouse leaving clears its hover; the recognizer ignores it mid-press and for touch.
     pointerleave: pointer("leave"),
     contextmenu: preventDefault,
+    dblclick: doubleClick(element, options),
     mousedown: preventAutoScroll,
     wheel: (event) => {
       if (event instanceof WheelEvent) {

@@ -46,13 +46,34 @@ describe("libraryTree", () => {
     expect(first?.type).toBe("builtins");
     const keys = first?.type === "builtins" ? first.children.map((child) => child.key) : [];
     expect(keys).toEqual(
-      ["nand", "split-4", "split-8", "split-16", "merge-4", "merge-8", "merge-16"].map(
-        (id) => `${BUILTIN_KEY}:${id}`,
-      ),
+      [
+        "nand",
+        "split-4",
+        "split-8",
+        "split-16",
+        "merge-4",
+        "merge-8",
+        "merge-16",
+        "ram",
+        "rom",
+      ].map((id) => `${BUILTIN_KEY}:${id}`),
     );
     expect(
       first?.type === "builtins" && first.children.every((child) => child.type === "part"),
     ).toBe(true);
+  });
+
+  it("places the RAM and ROM rows as 16-bit parts with no saved words", () => {
+    const open = saved("Main");
+    const [first] = libraryTree(projectWith("p", [open]), open.id);
+    const kinds =
+      first?.type === "builtins"
+        ? first.children.flatMap((child) => (child.type === "part" ? [child.kind] : []))
+        : [];
+    expect(kinds.slice(-2)).toEqual([
+      { type: "ram", wordWidth: 16, size: 16_384, words: [] },
+      { type: "rom", wordWidth: 16, size: 32_768, words: [] },
+    ]);
   });
 
   it("puts subfolders before chips and sorts naturally", () => {

@@ -102,6 +102,8 @@ export interface InteractionState {
   /** The keyboard help dialog is open; `arraying`: the Array dialog is. */
   readonly help?: true;
   readonly arraying?: true;
+  /** The memory view dialog is open for this RAM or ROM part. */
+  readonly memory?: InstanceId;
   /** Why the last connection was refused, shown over the canvas until the next gesture or command. */
   readonly notice?: Notice;
   /** Pick pins is on: a plain tap on a pin picks it (D9). */
@@ -148,6 +150,9 @@ export type InteractionCommand =
   | { readonly type: "nextWire"; readonly backwards: boolean }
   | { readonly type: "showHelp" | "hideHelp" | "duplicate" | "showArray" | "hideArray" }
   | { readonly type: "array"; readonly request: ArrayRequest }
+  /** Opens the memory view of a RAM or ROM part: the given one, else the lone selected part. */
+  | { readonly type: "openMemory"; readonly instanceId?: InstanceId }
+  | { readonly type: "closeMemory" }
   /** Arms the pin in the card, else the focused chip's first pin. */
   | { readonly type: "arm" }
   /** Wires the armed pin to the pin in the card. */

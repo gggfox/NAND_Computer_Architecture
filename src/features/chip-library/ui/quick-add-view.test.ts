@@ -51,7 +51,7 @@ describe("quickAddView without a query", () => {
     expect(labels(view, "recent")).toEqual(["Half adder", "Split 4"]);
     expect(labels(view, "starred")).toEqual(["Half adder"]);
     expect(labels(view, "pins")).toEqual(["Add input", "Add output"]);
-    expect(labels(view, "builtin")).toHaveLength(7);
+    expect(labels(view, "builtin")).toHaveLength(9);
     expect(labels(view, "tidy")).toEqual(["Tidy wires", "Suggest wires"]);
   });
 

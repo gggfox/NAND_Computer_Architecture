@@ -5,7 +5,14 @@ import type { Result } from "~/shared/result";
 import type { EditorAction, EditorError } from "./actions";
 import { moveChips, pasteItems, removeItems } from "./batch-edits";
 import { CHIP_HANDLERS } from "./chip-edits";
-import { moveChip, moveWaypoint, placeChip, removeChip, removeWire } from "./circuit-edits";
+import {
+  moveChip,
+  moveWaypoint,
+  placeChip,
+  removeChip,
+  removeWire,
+  setMemoryWord,
+} from "./circuit-edits";
 import { addPins } from "./pin-batch-edits";
 import { addPin, removePin, renamePin, reorderPin, setPinWidth } from "./pin-edits";
 import { connectWire, connectWires, recolorWires, rerouteWires } from "./wire-edits";
@@ -24,6 +31,7 @@ const HANDLERS: Handlers = {
   placeChip,
   moveChip,
   removeChip,
+  setMemoryWord,
   moveChips,
   removeItems,
   pasteItems,
