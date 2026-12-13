@@ -183,7 +183,8 @@ function LiveDebugPanel({ session }: { readonly session: EditorSession }): React
           isa={hackIsa}
           pc={source.pc}
           words={source.words}
-          stamp={source.stamp}
+          readPc={source.readPc}
+          subscribe={source.subscribe}
           step={source.step}
           pauseClock={source.pauseClock}
         />

@@ -19,6 +19,8 @@ export interface DebugControlsProps extends RunControlInput {
   readonly isa: DebugIsa & Pick<Isa<unknown>, "disassemble">;
   /** The ROM words of the open chip; undefined when the chip has no ROM. */
   readonly words: readonly RomWord[] | undefined;
+  /** The program counter at the last render. */
+  readonly pc: number | undefined;
 }
 
 const ADDRESS_BITS = 16;
@@ -42,9 +44,13 @@ const announcement = (state: RunState, isa: DebugIsa): readonly string[] => {
 };
 
 /** The program counter, the disassembly list, the breakpoints and the step controls (ADR 60). */
-export function DebugControls({ isa, words, ...input }: Readonly<DebugControlsProps>): ReactNode {
+export function DebugControls({
+  isa,
+  words,
+  pc,
+  ...input
+}: Readonly<DebugControlsProps>): ReactNode {
   const control = useRunControl(input);
-  const { pc } = input;
   const busy = control.state.mode !== "paused";
   const ready = pc !== undefined && words !== undefined;
   const disassembly = words === undefined ? undefined : disassembleRom(isa, words);
