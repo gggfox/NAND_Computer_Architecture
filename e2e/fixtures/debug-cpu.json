@@ -1,0 +1,205 @@
+{
+  "format": "nand-project",
+  "version": 1,
+  "project": {
+    "id": "00000000-0000-4000-8000-000000c0de01",
+    "name": "Debug CPU",
+    "seed": 7,
+    "chips": [
+      {
+        "id": "00000000-0000-4000-8000-000000c0de02",
+        "name": "Main",
+        "color": "#3b82f6",
+        "draft": {
+          "pins": [
+            {
+              "id": "00000000-0000-4000-8000-000000c0de03",
+              "name": "addr",
+              "width": 8,
+              "direction": "input"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de04",
+              "name": "I",
+              "width": 1,
+              "direction": "input"
+            }
+          ],
+          "instances": [
+            {
+              "id": "00000000-0000-4000-8000-000000c0de0a",
+              "kind": {
+                "type": "pin",
+                "pinId": "00000000-0000-4000-8000-000000c0de03"
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de0b",
+              "kind": {
+                "type": "pin",
+                "pinId": "00000000-0000-4000-8000-000000c0de04"
+              },
+              "position": {
+                "x": 0,
+                "y": 160
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de0c",
+              "kind": {
+                "type": "nand"
+              },
+              "position": {
+                "x": 200,
+                "y": 160
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de0d",
+              "kind": {
+                "type": "nand"
+              },
+              "position": {
+                "x": 400,
+                "y": 160
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de0e",
+              "kind": {
+                "type": "clock"
+              },
+              "position": {
+                "x": 0,
+                "y": 320
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de0f",
+              "kind": {
+                "type": "rom",
+                "wordWidth": 16,
+                "size": 256,
+                "words": [
+                  {
+                    "address": 0,
+                    "value": 2
+                  },
+                  {
+                    "address": 1,
+                    "value": 60432
+                  },
+                  {
+                    "address": 2,
+                    "value": 3
+                  }
+                ]
+              },
+              "position": {
+                "x": 200,
+                "y": 0
+              }
+            }
+          ],
+          "wires": [
+            {
+              "id": "00000000-0000-4000-8000-000000c0de1f",
+              "from": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0a",
+                "pin": 0
+              },
+              "to": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0f",
+                "pin": 0
+              },
+              "bitWidth": 8,
+              "waypoints": [],
+              "manualWaypoints": false
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de20",
+              "from": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0b",
+                "pin": 0
+              },
+              "to": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0c",
+                "pin": 0
+              },
+              "bitWidth": 1,
+              "waypoints": [],
+              "manualWaypoints": false
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de21",
+              "from": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0b",
+                "pin": 0
+              },
+              "to": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0c",
+                "pin": 1
+              },
+              "bitWidth": 1,
+              "waypoints": [],
+              "manualWaypoints": false
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de22",
+              "from": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0c",
+                "pin": 2
+              },
+              "to": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0d",
+                "pin": 0
+              },
+              "bitWidth": 1,
+              "waypoints": [],
+              "manualWaypoints": false
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000c0de23",
+              "from": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0c",
+                "pin": 2
+              },
+              "to": {
+                "instanceId": "00000000-0000-4000-8000-000000c0de0d",
+                "pin": 1
+              },
+              "bitWidth": 1,
+              "waypoints": [],
+              "manualWaypoints": false
+            }
+          ]
+        },
+        "probes": [
+          {
+            "name": "A",
+            "instanceId": "00000000-0000-4000-8000-000000c0de0c",
+            "pin": 2
+          },
+          {
+            "name": "D",
+            "instanceId": "00000000-0000-4000-8000-000000c0de0d",
+            "pin": 2
+          },
+          {
+            "name": "PC",
+            "instanceId": "00000000-0000-4000-8000-000000c0de0e",
+            "pin": 0
+          }
+        ],
+        "tags": [],
+        "starred": false
+      }
+    ],
+    "lastOpenedChipId": "00000000-0000-4000-8000-000000c0de02",
+    "folders": []
+  }
+}

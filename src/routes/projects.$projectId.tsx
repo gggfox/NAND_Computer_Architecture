@@ -17,13 +17,14 @@ import {
   ProbesPanel,
   startingChipId,
   DebugMemory,
+  useDebugSource,
   useEditorSession,
   useProbeValues,
   useSessionErrors,
 } from "~/features/circuit-editor";
 import type { Camera, EditorSearch, EditorSession } from "~/features/circuit-editor";
 import { ComparePanel } from "~/features/compare-view";
-import { DebugPanel } from "~/features/debug-panel";
+import { DebugControls, DebugPanel } from "~/features/debug-panel";
 import { hackIsa } from "~/features/isa";
 import {
   getAppProjectRepository,
@@ -171,7 +172,25 @@ function useLinkedSession(project: Project, view: EditorSearch): EditorSession {
 
 function LiveDebugPanel({ session }: { readonly session: EditorSession }): ReactNode {
   const probes = useProbeValues(session);
-  return <DebugPanel isa={hackIsa} probes={probes} memory={<DebugMemory session={session} />} />;
+  const source = useDebugSource(session);
+  return (
+    <DebugPanel
+      isa={hackIsa}
+      probes={probes}
+      memory={<DebugMemory session={session} />}
+      controls={
+        <DebugControls
+          isa={hackIsa}
+          pc={source.pc}
+          words={source.words}
+          readPc={source.readPc}
+          subscribe={source.subscribe}
+          step={source.step}
+          pauseClock={source.pauseClock}
+        />
+      }
+    />
+  );
 }
 
 interface EditorProps {
