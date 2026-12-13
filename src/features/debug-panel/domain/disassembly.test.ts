@@ -16,8 +16,16 @@ describe("disassembleRom", () => {
   });
 
   test("marks a word that is not an instruction", () => {
-    const [line] = disassembleRom(hackIsa, [{ address: 0, value: 0xe0_00 }]).lines;
-    expect(line?.text === undefined || typeof line.text === "string").toBe(true);
+    const [line] = disassembleRom(hackIsa, [{ address: 0, value: 0x1_00_00 }]).lines;
+    expect(line?.text).toBeUndefined();
+  });
+
+  test("ignores a zero word at the end of the ROM", () => {
+    const { lines } = disassembleRom(hackIsa, [
+      { address: 0, value: 2 },
+      { address: 5, value: 0 },
+    ]);
+    expect(lines).toHaveLength(1);
   });
 
   test("shows at most MAX_LINES lines", () => {
