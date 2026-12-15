@@ -11,8 +11,9 @@ describe("security scans", () => {
     expect(workflow).toContain(`name: ${name}`);
   });
 
-  test("gitleaks reads the repo config", () => {
+  test("gitleaks reads the repo config and scans only the history of HEAD", () => {
     expect(workflow).toContain("--config .gitleaks.toml");
+    expect(workflow).toContain("--log-opts=HEAD");
     expect(read(".gitleaks.toml")).toContain("useDefault = true");
   });
 

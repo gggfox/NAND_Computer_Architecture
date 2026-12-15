@@ -36,8 +36,9 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" version
       - name: No secret in the history
+        # Scan only the history of this commit. fetch-depth 0 also fetches other branches, and each one gets its own scan.
         run: |
-          if ! "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 .; then
+          if ! "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 --log-opts=HEAD .; then
             echo "::error title=Secret in the history::gitleaks found a secret (value redacted above). Rotate it first, then remove it. A false positive gets a narrow allowlist in .gitleaks.toml."
             exit 1
           fi
