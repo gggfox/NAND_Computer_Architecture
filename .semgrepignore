@@ -1,0 +1,6 @@
+:include .gitignore
+
+src/routeTree.gen.ts
+
+e2e/
+docs/
