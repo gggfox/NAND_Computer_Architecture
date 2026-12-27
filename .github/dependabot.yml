@@ -1,0 +1,24 @@
+version: 2
+
+updates:
+  # The npm ecosystem also covers pnpm: it reads pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # The local action is listed, or its pins would never move.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/dokploy-rollout
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
