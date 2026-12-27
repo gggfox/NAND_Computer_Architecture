@@ -26,3 +26,6 @@ tooling/promo/out/
 .claude/launch.json
 .claude/worktrees/
 .claude/handoffs/
+
+.stryker-tmp
+reports

@@ -9,6 +9,10 @@ describe("createPrng", () => {
   test("same seed yields the same sequence", () => {
     expect(take(createPrng(42), 5)).toEqual(take(createPrng(42), 5));
   });
+  test("seed 1 yields the Mulberry32 sequence", () => {
+    const values = take(createPrng(1), 3).map((value) => value * 2 ** 32);
+    expect(values).toEqual([2_693_262_067, 11_749_833, 2_265_367_787]);
+  });
   test("different seeds yield different sequences", () => {
     expect(take(createPrng(1), 5)).not.toEqual(take(createPrng(2), 5));
   });

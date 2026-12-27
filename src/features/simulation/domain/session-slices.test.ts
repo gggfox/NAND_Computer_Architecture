@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { tooSlowWhenInstrumented } from "./mutation-run.fixtures";
 import { MAX_SETTLE_TICKS } from "./protocol";
 import type { FromEngine, ToEngine } from "./protocol";
 import { createEngineSession, SETTLE_TICKS } from "./session";
@@ -68,7 +69,7 @@ const runSliced = (source: unknown, seed: number, sliceMs: number): FromEngine[]
   runCounted(source, seed, sliceMs).replies;
 
 describe("sliced work", () => {
-  test("a short slice needs many work calls", () => {
+  test.skipIf(tooSlowWhenInstrumented)("a short slice needs many work calls", () => {
     const session = createEngineSession({ now: tickingClock(1) });
     session.submit({ type: "load", seed: 1, source: ring(4001) });
     session.submit({ type: "settle", maxTicks: 2500 });
@@ -85,20 +86,27 @@ describe("sliced work", () => {
     expect(runSliced(source, 3, ms)).toEqual(runUnsliced(source, 3));
   });
 
-  test("a large unstable circuit is cut into many slices and still ends equal", () => {
-    const source = ring(1001);
-    const { replies, slices } = runCounted(source, 9, 3);
-    expect(slices).toBeGreaterThan(10);
-    expect(replies).toEqual(runUnsliced(source, 9));
-  });
+  test.skipIf(tooSlowWhenInstrumented)(
+    "a large unstable circuit is cut into many slices and still ends equal",
+    () => {
+      const source = ring(1001);
+      const { replies, slices } = runCounted(source, 9, 3);
+      expect(slices).toBeGreaterThan(10);
+      expect(replies).toEqual(runUnsliced(source, 9));
+    },
+  );
 
-  test("a circuit over the old 50M work budget loads and settles", () => {
-    const nands = Math.floor(50_000_000 / SETTLE_TICKS) + 1;
-    const session = createEngineSession();
-    session.submit({ type: "load", seed: 1, source: ring(nands) });
-    expect(session.work(Number.POSITIVE_INFINITY)).toHaveLength(1);
-    expect(MAX_SETTLE_TICKS * nands).toBeGreaterThan(50_000_000);
-  }, 60_000);
+  test.skipIf(tooSlowWhenInstrumented)(
+    "a circuit over the old 50M work budget loads and settles",
+    () => {
+      const nands = Math.floor(50_000_000 / SETTLE_TICKS) + 1;
+      const session = createEngineSession();
+      session.submit({ type: "load", seed: 1, source: ring(nands) });
+      expect(session.work(Number.POSITIVE_INFINITY)).toHaveLength(1);
+      expect(MAX_SETTLE_TICKS * nands).toBeGreaterThan(50_000_000);
+    },
+    60_000,
+  );
 });
 
 const submitAll = (
@@ -111,13 +119,16 @@ const submitAll = (
 };
 
 describe("sliced work and the queue", () => {
-  test("one slice stops at the first check point past its deadline", () => {
-    const session = createEngineSession({ now: tickingClock(10) });
-    session.submit({ type: "load", seed: 1, source: ring(1001) });
-    session.submit({ type: "settle", maxTicks: MAX_SETTLE_TICKS });
-    expect(session.work(5)).toEqual([]);
-    expect(session.pending()).toBe(true);
-  });
+  test.skipIf(tooSlowWhenInstrumented)(
+    "one slice stops at the first check point past its deadline",
+    () => {
+      const session = createEngineSession({ now: tickingClock(10) });
+      session.submit({ type: "load", seed: 1, source: ring(1001) });
+      session.submit({ type: "settle", maxTicks: MAX_SETTLE_TICKS });
+      expect(session.work(5)).toEqual([]);
+      expect(session.pending()).toBe(true);
+    },
+  );
 
   test("replies keep message order, including a bad message queued behind work", () => {
     const session = createEngineSession({ now: tickingClock(1) });
