@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import type { RefObject } from "react";
 
-import { isFocusLost } from "~/shared/focus-return";
+import { afterOverlayCloses, isFocusLost } from "~/shared/focus-return";
 
 import type { EditorSession } from "../application/editor-session";
 import { rowAfter, rowNear } from "../domain/pin-rows";
-import { afterOverlayCloses, createNameFocus } from "./name-focus";
+import { createNameFocus } from "./name-focus";
 import type { NameFocus } from "./name-focus";
 import { pinCommands } from "./pin-commands";
 import type { RowActions } from "./PinRow";

@@ -48,3 +48,33 @@ export const isFocusLost = (page: FocusDocument = document): boolean => {
     active.closest(CONTROLS) === null
   );
 };
+
+const CANCELLING_INPUT = ["keydown", "pointerdown"] as const;
+
+/**
+ * Runs `then` two frames later, after a closing menu or dialog has unmounted and given focus back
+ * to its opener. A key or pointer press before then drops `then`.
+ */
+export const afterOverlayCloses = (
+  then: () => void,
+  page: Readonly<Pick<EventTarget, "addEventListener">> = document,
+): void => {
+  const movedOn = new AbortController();
+  for (const type of CANCELLING_INPUT) {
+    page.addEventListener(
+      type,
+      () => {
+        movedOn.abort();
+      },
+      { capture: true, signal: movedOn.signal },
+    );
+  }
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (!movedOn.signal.aborted) {
+        movedOn.abort();
+        then();
+      }
+    });
+  });
+};
