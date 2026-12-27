@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react";
 import type { RefCallback } from "react";
 
-import { isFocusLost } from "~/shared/focus-return";
+import { afterOverlayCloses, isFocusLost } from "~/shared/focus-return";
 import type { Focusable } from "~/shared/focus-return";
 
 type Candidate = Focusable | null | undefined;
@@ -21,16 +21,9 @@ const MAX_FRAMES = 20;
 /** How long a removal plan stays valid. */
 const PLAN_MS = 1000;
 
-/** Runs `task` after React Aria has put back its own focus, which also needs a frame. */
-const afterFrame = (task: () => void): void => {
-  requestAnimationFrame(() => {
-    requestAnimationFrame(task);
-  });
-};
-
 /** After two frames, focuses the first candidate in the page, but only if focus is lost. */
 const focusIfLostAfterFrames = (candidates: readonly Candidate[]): void => {
-  afterFrame(() => {
+  afterOverlayCloses(() => {
     if (isFocusLost()) {
       focusFirst(candidates);
     }
