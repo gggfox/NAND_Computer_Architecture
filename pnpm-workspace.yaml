@@ -8,7 +8,7 @@ catalog:
   "@double-great/stylelint-a11y": 3.8.1
   "@fontsource-variable/orbitron": 5.3.0
   "@fontsource/chakra-petch": 5.3.0
-  "@inlang/paraglide-js": 2.29.3
+  "@inlang/paraglide-js": 3.5.1
   "@inlang/plugin-message-format": 4.5.4
   "@playwright/test": 1.64.1
   "@rolldown/plugin-babel": 0.3.0
