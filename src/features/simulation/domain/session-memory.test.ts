@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { bitInputs, memorySource, wordOf } from "./memory.fixtures";
+import { tooSlowWhenInstrumented } from "./mutation-run.fixtures";
 import type { FromEngine, ToEngine } from "./protocol";
 import { createEngineSession } from "./session";
 
@@ -89,7 +90,7 @@ const runSliced = (sliceMs: number): FromEngine[] => {
 const wordIn = (reply: FromEngine | undefined): number =>
   reply?.type === "state" ? wordOf(reply.outputs) : -1;
 
-describe("memory in a session", () => {
+describe.skipIf(tooSlowWhenInstrumented)("memory in a session", () => {
   test("a word written by one message is read back by later ones", () => {
     const replies = runUnsliced();
     const read = (segment: number): number => wordIn(replies[lastReplyOf(segment)]);
