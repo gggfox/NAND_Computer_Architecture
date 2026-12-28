@@ -12,7 +12,6 @@
   "prefer-arrow-callback": 1,
   "promise/avoid-new": 5,
   "promise/prefer-await-to-then": 1,
-  "react-hooks/exhaustive-deps": 1,
   "react/hook-use-state": 2,
   "typescript/no-unsafe-type-assertion": 16,
   "typescript/prefer-readonly-parameter-types": 67,

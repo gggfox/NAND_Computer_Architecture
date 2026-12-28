@@ -12,11 +12,13 @@ export const watchEnvironment = (
   const resizeObserver = new ResizeObserver(onChange);
   resizeObserver.observe(canvas);
   // A query for the current ratio fires once when the ratio changes (browser zoom, another screen).
-  let ratioQuery: MediaQueryList | undefined = undefined;
+  const ratioQuery: { current: MediaQueryList | undefined } = { current: undefined };
   const watchRatio = (): void => {
-    ratioQuery?.removeEventListener("change", onRatio);
-    ratioQuery = matchMedia(`(resolution: ${String(globalThis.devicePixelRatio || 1)}dppx)`);
-    ratioQuery.addEventListener("change", onRatio);
+    ratioQuery.current?.removeEventListener("change", onRatio);
+    ratioQuery.current = matchMedia(
+      `(resolution: ${String(globalThis.devicePixelRatio || 1)}dppx)`,
+    );
+    ratioQuery.current.addEventListener("change", onRatio);
   };
   function onRatio(): void {
     watchRatio();
@@ -26,6 +28,6 @@ export const watchEnvironment = (
   return () => {
     themeObserver.disconnect();
     resizeObserver.disconnect();
-    ratioQuery?.removeEventListener("change", onRatio);
+    ratioQuery.current?.removeEventListener("change", onRatio);
   };
 };

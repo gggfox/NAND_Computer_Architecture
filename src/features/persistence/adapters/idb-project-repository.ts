@@ -71,21 +71,21 @@ interface Guards {
 }
 
 const createGuards = (): Guards => {
-  let reportBlocked: (() => void) | undefined = undefined;
+  const reportBlocked: { current: (() => void) | undefined } = { current: undefined };
   // oxlint-disable-next-line promise/avoid-new -- the `blocked` callback has no promise of its own to race
   const blocked = new Promise<"blocked">((resolve) => {
-    reportBlocked = () => {
+    reportBlocked.current = () => {
       resolve("blocked");
     };
   });
-  let current: IDBPDatabase | undefined = undefined;
+  const current: { current: IDBPDatabase | undefined } = { current: undefined };
   let terminated = false;
   return {
     blocked,
     wasTerminated: () => terminated,
     // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- idb handle
     connected: (db) => {
-      current = db;
+      current.current = db;
     },
     options: {
       // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- idb callback receives a mutable database handle
@@ -96,11 +96,11 @@ const createGuards = (): Guards => {
       },
       // Another tab holds an older connection open, so the upgrade cannot start.
       blocked() {
-        reportBlocked?.();
+        reportBlocked.current?.();
       },
       // Another tab wants to upgrade: close this connection so it can.
       blocking() {
-        current?.close();
+        current.current?.close();
       },
       // The browser closed the connection without a request from us.
       terminated() {

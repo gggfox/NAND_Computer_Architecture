@@ -20,26 +20,26 @@ export const createViewSync = (
   write: (camera: Camera) => void,
   delayMs = DEFAULT_DELAY_MS,
 ): ViewSync => {
-  let pending: Camera | undefined = undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined = undefined;
+  const pending: { current: Camera | undefined } = { current: undefined };
+  const timer: { current: ReturnType<typeof setTimeout> | undefined } = { current: undefined };
   const settle = (): void => {
-    clearTimeout(timer);
-    const camera = pending;
-    pending = undefined;
+    clearTimeout(timer.current);
+    const camera = pending.current;
+    pending.current = undefined;
     if (camera !== undefined) {
       write(camera);
     }
   };
   return {
     changed: (camera) => {
-      pending = camera;
-      clearTimeout(timer);
-      timer = setTimeout(settle, delayMs);
+      pending.current = camera;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(settle, delayMs);
     },
     settle,
     dispose: () => {
-      clearTimeout(timer);
-      pending = undefined;
+      clearTimeout(timer.current);
+      pending.current = undefined;
     },
   };
 };

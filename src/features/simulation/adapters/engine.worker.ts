@@ -52,19 +52,19 @@ const createSlicePump = (session: EngineSession, deliver: (reply: FromEngine) =>
  */
 const serve = (scope: WorkerScope): void => {
   const session = createEngineSession({ now: () => performance.now() });
-  let timer: ReturnType<typeof setInterval> | undefined = undefined;
+  const timer: { current: ReturnType<typeof setInterval> | undefined } = { current: undefined };
   let last = 0;
 
   const post = (reply: FromEngine): void => {
     /* oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker posts to its owner; there is no targetOrigin */
     scope.postMessage(reply);
-    const action = nextTimerAction(reply, timer !== undefined);
+    const action = nextTimerAction(reply, timer.current !== undefined);
     if (action === "start") {
       last = performance.now();
-      timer = setInterval(onBatch, CLOCK_BATCH_MS);
+      timer.current = setInterval(onBatch, CLOCK_BATCH_MS);
     } else if (action === "stop") {
-      clearInterval(timer);
-      timer = undefined;
+      clearInterval(timer.current);
+      timer.current = undefined;
     }
   };
   const pump = createSlicePump(session, post);

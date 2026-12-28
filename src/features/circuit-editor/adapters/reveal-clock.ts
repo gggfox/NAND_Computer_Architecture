@@ -26,7 +26,7 @@ const prefersReducedMotion = (): boolean =>
  */
 export const createRevealClock = (): RevealClock => {
   let reveal: Reveal = NO_REVEAL;
-  let lastWires: Circuit["wires"] | undefined = undefined;
+  let lastWires: Circuit["wires"] = [];
   return {
     tick: (scope, wires) => {
       const now = performance.now();

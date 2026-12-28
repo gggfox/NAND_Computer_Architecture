@@ -65,11 +65,10 @@ export const unionOf = (first: Rect, second: Rect): Rect => {
 
 /** The smallest rect holding every rect; `undefined` when there are none. */
 export const boundsOf = (rects: Iterable<Rect>): Rect | undefined => {
-  let bounds: Rect | undefined = undefined;
-  for (const rect of rects) {
-    bounds = bounds === undefined ? rect : unionOf(bounds, rect);
-  }
-  return bounds;
+  const [first, ...rest] = rects;
+  return first === undefined
+    ? undefined
+    : rest.reduce((bounds, rect) => unionOf(bounds, rect), first);
 };
 
 /** The screen length left for content once both margins are taken. */

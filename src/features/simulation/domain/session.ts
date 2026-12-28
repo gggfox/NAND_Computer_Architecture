@@ -139,12 +139,12 @@ interface SessionTasks {
 }
 
 const createSessionTasks = (run: RunClock): SessionTasks => {
-  let loaded: LoadedNetlist | undefined = undefined;
+  const loaded: { current: LoadedNetlist | undefined } = { current: undefined };
 
   function* load({ source, seed }: LoadMessage): TaskBody {
     const compiled = compileNetlist(source);
     if (!compiled.ok) {
-      loaded = undefined;
+      loaded.current = undefined;
       return { type: "error", error: compiled.error };
     }
     const next = loadNetlist(
@@ -152,7 +152,7 @@ const createSessionTasks = (run: RunClock): SessionTasks => {
       compiled.value,
       source.outputs.length,
     );
-    loaded = next;
+    loaded.current = next;
     run.resetCarry();
     yield* next.settle(SETTLE_TICKS);
     return next.snapshot(run.running());
@@ -162,7 +162,7 @@ const createSessionTasks = (run: RunClock): SessionTasks => {
     if (message.type === "load") {
       return yield* load(message);
     }
-    const target = loaded;
+    const target = loaded.current;
     if (
       target === undefined ||
       (message.type === "setInput" && message.index >= target.inputCount)
@@ -179,7 +179,7 @@ const createSessionTasks = (run: RunClock): SessionTasks => {
   }
 
   const startClockRun = (steps: number): TaskBody | undefined =>
-    loaded === undefined ? undefined : clockRun(loaded, steps);
+    loaded.current === undefined ? undefined : clockRun(loaded.current, steps);
 
   return { apply, startClockRun };
 };

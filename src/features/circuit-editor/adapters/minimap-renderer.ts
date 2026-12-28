@@ -189,13 +189,13 @@ interface Scheduler {
 }
 
 const createScheduler = (draw: () => void, busy: () => boolean): Scheduler => {
-  let frameId: number | undefined = undefined;
+  const frameId: { current: number | undefined } = { current: undefined };
   let skipped = false;
   const run = (): void => {
-    frameId = undefined;
+    frameId.current = undefined;
     if (busy() && !skipped) {
       skipped = true;
-      frameId = requestAnimationFrame(run);
+      frameId.current = requestAnimationFrame(run);
       return;
     }
     skipped = false;
@@ -203,12 +203,12 @@ const createScheduler = (draw: () => void, busy: () => boolean): Scheduler => {
   };
   return {
     schedule: () => {
-      frameId ??= requestAnimationFrame(run);
+      frameId.current ??= requestAnimationFrame(run);
     },
     cancel: () => {
-      if (frameId !== undefined) {
-        cancelAnimationFrame(frameId);
-        frameId = undefined;
+      if (frameId.current !== undefined) {
+        cancelAnimationFrame(frameId.current);
+        frameId.current = undefined;
       }
     },
   };
@@ -222,18 +222,18 @@ const createScheduler = (draw: () => void, busy: () => boolean): Scheduler => {
 export const createMinimap = (canvas: HTMLCanvasElement, deps: MinimapDeps): Minimap => {
   const ctx = canvas.getContext("2d");
   let palette = readPalette();
-  let frozen: MinimapTransform | undefined = undefined;
-  let detach: (() => void) | undefined = undefined;
+  const frozen: { current: MinimapTransform | undefined } = { current: undefined };
+  const detach: { current: (() => void) | undefined } = { current: undefined };
   const scheduler = createScheduler(
     () => {
       if (ctx !== null && canvas.clientWidth > 0) {
-        paint(canvas, ctx, palette)(deps.read(), frozen);
+        paint(canvas, ctx, palette)(deps.read(), frozen.current);
       }
     },
-    () => frozen !== undefined || deps.read().dragging,
+    () => frozen.current !== undefined || deps.read().dragging,
   );
   const invalidate = (): void => {
-    if (detach !== undefined) {
+    if (detach.current !== undefined) {
       scheduler.schedule();
     }
   };
@@ -244,9 +244,9 @@ export const createMinimap = (canvas: HTMLCanvasElement, deps: MinimapDeps): Min
   const attach = (): (() => void) => {
     const unwatch = watchEnvironment(canvas, invalidate, onTheme);
     const detachInput = attachInput(canvas, deps, {
-      get: () => frozen,
+      get: () => frozen.current,
       set: (transform) => {
-        frozen = transform;
+        frozen.current = transform;
         // Back to a fitted transform once the drag settles or is cancelled.
         invalidate();
       },
@@ -258,12 +258,12 @@ export const createMinimap = (canvas: HTMLCanvasElement, deps: MinimapDeps): Min
   };
   return {
     start: () => {
-      detach ??= attach();
+      detach.current ??= attach();
       onTheme();
     },
     stop: () => {
-      detach?.();
-      detach = undefined;
+      detach.current?.();
+      detach.current = undefined;
       scheduler.cancel();
     },
     invalidate,

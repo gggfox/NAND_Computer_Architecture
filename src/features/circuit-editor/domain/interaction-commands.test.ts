@@ -99,7 +99,10 @@ describe("editing commands", () => {
     const wireId = circuit.wires[0]?.id;
     const chosen = {
       ...state,
-      selection: { ...selectInstances([nand.id]), wires: new Set(wireId ? [wireId] : []) },
+      selection: {
+        ...selectInstances([nand.id]),
+        wires: new Set(wireId === undefined ? [] : [wireId]),
+      },
     };
     const result = command(chosen, context, { type: "deleteSelection" });
     expect(result.effects).toEqual([

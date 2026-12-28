@@ -66,19 +66,19 @@ interface Debounce {
 
 /** Trailing-edge debounce: only the latest scheduled call runs. */
 const createDebounce = (delayMs: number): Debounce => {
-  let timer: ReturnType<typeof setTimeout> | undefined = undefined;
-  let pending: (() => Promise<void>) | undefined = undefined;
+  const timer: { current: ReturnType<typeof setTimeout> | undefined } = { current: undefined };
+  const pending: { current: (() => Promise<void>) | undefined } = { current: undefined };
   const flush = async (): Promise<void> => {
-    clearTimeout(timer);
-    const run = pending;
-    pending = undefined;
+    clearTimeout(timer.current);
+    const run = pending.current;
+    pending.current = undefined;
     await run?.();
   };
   return {
     schedule: (run) => {
-      clearTimeout(timer);
-      pending = run;
-      timer = setTimeout(() => {
+      clearTimeout(timer.current);
+      pending.current = run;
+      timer.current = setTimeout(() => {
         void flush();
       }, delayMs);
     },

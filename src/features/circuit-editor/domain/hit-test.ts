@@ -106,17 +106,11 @@ const chipEntries = (scene: Scene): readonly Entry[] =>
   });
 
 /** Each consecutive pair of points on a route. */
-const segmentsOf = (route: readonly Point[]): readonly (readonly [Point, Point])[] => {
-  const segments: (readonly [Point, Point])[] = [];
-  let previous: Point | undefined = undefined;
-  for (const point of route) {
-    if (previous !== undefined) {
-      segments.push([previous, point]);
-    }
-    previous = point;
-  }
-  return segments;
-};
+const segmentsOf = (route: readonly Point[]): readonly (readonly [Point, Point])[] =>
+  route.flatMap((point, index) => {
+    const next = route[index + 1];
+    return next === undefined ? [] : [[point, next] as const];
+  });
 
 const wireEntries = (scene: Scene): readonly Entry[] =>
   scene.circuit.wires.flatMap((wire) =>
@@ -187,25 +181,22 @@ export const nearestPin = (
     accept = () => true,
   }: { readonly reach: number; readonly accept?: (hit: Hit & { type: "pin" }) => boolean },
 ): (Hit & { type: "pin" }) | undefined => {
-  let best: { readonly hit: Hit & { type: "pin" }; readonly distance: number } | undefined =
-    undefined;
-  for (const entry of candidatesNear(index, point, reach).filter((item) => isPin(item))) {
-    const away = distance(point, entry.anchor);
-    const hit = {
-      type: "pin",
-      instanceId: entry.instanceId,
-      pin: entry.pin,
-      anchor: entry.anchor,
-    } as const;
-    if (
-      (away <= reach || contains(entry.tab, point)) &&
-      accept(hit) &&
-      (best === undefined || away < best.distance)
-    ) {
-      best = { hit, distance: away };
-    }
-  }
-  return best?.hit;
+  const accepted = candidatesNear(index, point, reach)
+    .filter((item) => isPin(item))
+    .flatMap((entry) => {
+      const away = distance(point, entry.anchor);
+      const hit = {
+        type: "pin",
+        instanceId: entry.instanceId,
+        pin: entry.pin,
+        anchor: entry.anchor,
+      } as const;
+      return (away <= reach || contains(entry.tab, point)) && accept(hit)
+        ? [{ hit, distance: away }]
+        : [];
+    });
+  // The sort is stable: on a tie, the first candidate wins.
+  return accepted.toSorted((first, second) => first.distance - second.distance)[0]?.hit;
 };
 
 /** The topmost chip (last in canvas order) whose body holds the point. */

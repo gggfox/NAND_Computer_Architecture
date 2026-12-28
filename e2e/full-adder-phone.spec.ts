@@ -93,7 +93,7 @@ const fit = async (page: Page): Promise<void> => {
   await pressZoomTool(page, "Fit", tap);
   // Fit may leave the camera as it was, so wait for two URL reads half a second apart to agree.
   // The URL takes the camera 200 ms after it stops moving (view-sync).
-  let previous: string | undefined = undefined;
+  let previous = "";
   await expect
     .poll(
       () => {

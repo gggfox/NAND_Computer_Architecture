@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Point } from "~/features/projects";
 
-import { moveSegment } from "./bend-geometry";
+import { handleAt, moveSegment } from "./bend-geometry";
 import { interact } from "./interact";
 import type { InteractionState } from "./interaction";
 import { dispatched } from "./interaction-wiring.fixtures";
@@ -206,5 +206,14 @@ describe("leaving bend mode", () => {
     const left = command(closed, context, { type: "escape" });
     expect(left.state.bends).toBeUndefined();
     expect(left.effects).toEqual([BENDS_DONE]);
+  });
+});
+
+describe("handleAt", () => {
+  it("takes the first handle in route order on a tie", () => {
+    const first = { index: 1, centre: { x: 0, y: 0 }, axis: "x" } as const;
+    const second = { index: 2, centre: { x: 20, y: 0 }, axis: "x" } as const;
+    expect(handleAt([first, second], { x: 10, y: 0 }, 12)).toBe(first);
+    expect(handleAt([second, first], { x: 10, y: 0 }, 12)).toBe(second);
   });
 });

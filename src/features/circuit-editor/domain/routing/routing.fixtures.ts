@@ -44,13 +44,10 @@ const steps = (from: Point, to: Point): readonly Point[] => {
 };
 
 /** Every lattice node a polyline visits, in order (corners once). */
-const nodesOf = (polyline: readonly Point[]): readonly Point[] =>
-  polyline
-    .slice(1)
-    .reduce<Point[]>(
-      (nodes, point, index) => [...nodes, ...steps(polyline[index] ?? point, point).slice(1)],
-      polyline.slice(0, 1),
-    );
+const nodesOf = (polyline: readonly Point[]): readonly Point[] => [
+  ...polyline.slice(0, 1),
+  ...polyline.slice(1).flatMap((point, index) => steps(polyline[index] ?? point, point).slice(1)),
+];
 
 const key = (point: Point): string => `${String(point.x)},${String(point.y)}`;
 

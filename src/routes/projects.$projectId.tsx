@@ -1,6 +1,6 @@
 /* oxlint-disable import/max-dependencies -- the route wires the editor, the library, storage and the import flow together */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { StructureSkipLink, StructureView } from "~/features/accessibility";
@@ -132,6 +132,23 @@ function useNotices(session: EditorSession, failure: ImportFailure | undefined):
   ];
 }
 
+/** A missing, unknown or malformed `?chip=` is corrected once, on mount (D8). */
+function useCorrectChipOnMount(urlChip: EditorSearch["chip"], startingChip: StartingChip): void {
+  const navigate = Route.useNavigate();
+  const corrected = useRef(false);
+  useEffect(() => {
+    if (corrected.current) {
+      return;
+    }
+    corrected.current = true;
+    if (urlChip !== startingChip) {
+      void navigate({ search: (search) => ({ ...search, chip: startingChip }), replace: true });
+    }
+  }, [urlChip, startingChip, navigate]);
+}
+
+type StartingChip = ReturnType<typeof startingChipId>;
+
 /**
  * The editor session, linked to the URL (ADR 16): the camera, and the chip being edited. Opening
  * another chip (from the library, or after a delete) writes it. On load the URL's chip is opened
@@ -151,13 +168,7 @@ function useLinkedSession(project: Project, view: EditorSearch): EditorSession {
     getAppProjectRepository(),
     { camera: view, write },
   );
-  // A missing, unknown or malformed `?chip=` is corrected once, on mount (D8).
-  useEffect(() => {
-    if (view.chip !== startingChip) {
-      void navigate({ search: (search) => ({ ...search, chip: startingChip }), replace: true });
-    }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- mount only; later chip changes are written by the subscription below
-  }, []);
+  useCorrectChipOnMount(view.chip, startingChip);
   useEffect(
     () =>
       session.editor.subscribe((state, previous) => {

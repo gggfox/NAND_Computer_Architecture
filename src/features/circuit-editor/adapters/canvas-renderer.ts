@@ -72,13 +72,13 @@ export const createCanvasRenderer = (
 ): CanvasRenderer => {
   const ctx = canvas.getContext("2d");
   let palette = readPalette();
-  let frameId: number | undefined = undefined;
-  let unwatch: (() => void) | undefined = undefined;
+  const frameId: { current: number | undefined } = { current: undefined };
+  const unwatch: { current: (() => void) | undefined } = { current: undefined };
   const cached = createStaticLayer();
   const clock = createRevealClock();
 
   const draw = (): void => {
-    frameId = undefined;
+    frameId.current = undefined;
     if (ctx !== null) {
       const state = read();
       const reveal = clock.tick(state.scope, state.circuit.wires);
@@ -90,8 +90,8 @@ export const createCanvasRenderer = (
     }
   };
   const invalidate = (): void => {
-    if (unwatch !== undefined && frameId === undefined) {
-      frameId = requestAnimationFrame(draw);
+    if (unwatch.current !== undefined && frameId.current === undefined) {
+      frameId.current = requestAnimationFrame(draw);
     }
   };
   const onTheme = (): void => {
@@ -101,15 +101,15 @@ export const createCanvasRenderer = (
 
   return {
     start: () => {
-      unwatch ??= watchEnvironment(canvas, invalidate, onTheme);
+      unwatch.current ??= watchEnvironment(canvas, invalidate, onTheme);
       onTheme();
     },
     stop: () => {
-      unwatch?.();
-      unwatch = undefined;
-      if (frameId !== undefined) {
-        cancelAnimationFrame(frameId);
-        frameId = undefined;
+      unwatch.current?.();
+      unwatch.current = undefined;
+      if (frameId.current !== undefined) {
+        cancelAnimationFrame(frameId.current);
+        frameId.current = undefined;
       }
     },
     invalidate,

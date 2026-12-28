@@ -8,9 +8,9 @@ import { THEME_STORAGE_KEY } from "./apply-theme";
  * use no imports or outer variables.
  */
 function bootTheme(key: string, ids: readonly string[]): void {
-  let stored: string | undefined = undefined;
+  let stored = "";
   try {
-    stored = localStorage.getItem(key) ?? undefined;
+    stored = localStorage.getItem(key) ?? "";
   } catch {
     // Storage blocked: fall through to the default.
   }
@@ -18,7 +18,7 @@ function bootTheme(key: string, ids: readonly string[]): void {
   if (matchMedia("(prefers-contrast: more)").matches) {
     theme = "high-contrast";
   }
-  if (stored !== undefined && ids.includes(stored)) {
+  if (ids.includes(stored)) {
     theme = stored;
   }
   document.documentElement.dataset["theme"] = theme;

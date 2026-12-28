@@ -88,7 +88,7 @@ describe("selection against a circuit", () => {
     const [idA, , idNand] = ids;
     const selection = withInnerWires(
       circuit,
-      selectInstances([idA, idNand].flatMap((id) => (id ? [id] : []))),
+      selectInstances([idA, idNand].flatMap((id) => (id === undefined ? [] : [id]))),
     );
     expect([...selection.wires]).toEqual([circuit.wires[0]?.id]);
   });

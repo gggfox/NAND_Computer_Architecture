@@ -16,7 +16,9 @@ const accepted = (index: number) => {
   const result = command(base.state, base.context, { type: "acceptGhost", index });
   const { suggestions } = result.state;
   const ghost = base.ghosts[index];
-  assert(suggestions !== undefined && ghost !== undefined && suggestions.accepting?.[0]);
+  assert(
+    suggestions !== undefined && ghost !== undefined && suggestions.accepting?.[0] !== undefined,
+  );
   const made = { ...wire(ghost.from, ghost.to), id: suggestions.accepting[0] };
   const { circuit } = base.scene;
   const scene = { ...base.scene, circuit: { ...circuit, wires: [...circuit.wires, made] } };

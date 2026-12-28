@@ -19,14 +19,14 @@ export const FLUSH_TIMEOUT_MS = 2000;
 
 /** Runs every registered flush and resolves once all of them settle, or after `FLUSH_TIMEOUT_MS`. */
 export const flushPendingWrites = async (): Promise<void> => {
-  let id: ReturnType<typeof setTimeout> | undefined = undefined;
+  const id: { current: ReturnType<typeof setTimeout> | undefined } = { current: undefined };
   // oxlint-disable-next-line promise/avoid-new -- a timer has no promise API in the browser
   const timeout = new Promise<void>((resolve) => {
-    id = setTimeout(resolve, FLUSH_TIMEOUT_MS);
+    id.current = setTimeout(resolve, FLUSH_TIMEOUT_MS);
   });
   try {
     await Promise.race([Promise.allSettled([...flushes].map((flush) => flush())), timeout]);
   } finally {
-    clearTimeout(id);
+    clearTimeout(id.current);
   }
 };

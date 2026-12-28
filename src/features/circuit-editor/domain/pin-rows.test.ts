@@ -51,7 +51,7 @@ describe("pinRows", () => {
   it("follows a reorder", () => {
     const { project, chipId, circuit } = demo();
     const pinB = circuit.pins.find((pin) => pin.name === "B");
-    expect(chipId && pinB).toBeDefined();
+    expect([chipId, pinB]).not.toContain(undefined);
     if (chipId === undefined || pinB === undefined) {
       return;
     }

@@ -129,6 +129,12 @@ describe("nearestPin and chipsIn", () => {
     expect(nearestPin(index, { x: 600, y: 600 }, { reach: 12 })).toBeUndefined();
   });
 
+  it("nearestPin takes the first candidate on a tie", () => {
+    const { index } = demo();
+    // Both NAND inputs are 20 px from this point.
+    expect(nearestPin(index, { x: 160, y: 80 }, { reach: 48 })).toMatchObject({ pin: 0 });
+  });
+
   it("chipsIn lists each chip touching the rect once", () => {
     const { index, nand, pieceA } = demo();
     const found = chipsIn(index, { x: -10, y: -10, width: 200, height: 60 });

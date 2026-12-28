@@ -33,17 +33,11 @@ const outsideStub = (
 type Segment = readonly [Point, Point];
 
 /** Each consecutive pair of points on a route. */
-const segmentsOf = (route: readonly Point[]): readonly Segment[] => {
-  const segments: Segment[] = [];
-  let previous: Point | undefined = undefined;
-  for (const point of route) {
-    if (previous !== undefined) {
-      segments.push([previous, point]);
-    }
-    previous = point;
-  }
-  return segments;
-};
+const segmentsOf = (route: readonly Point[]): readonly Segment[] =>
+  route.flatMap((point, index) => {
+    const next = route[index + 1];
+    return next === undefined ? [] : [[point, next] as const];
+  });
 
 /** `value` for interior segment `index` of `segments`, held clear of each stub it meets. */
 const clamped = (
@@ -194,13 +188,13 @@ export const handleAt = (
   point: Point,
   reach: number,
 ): BendHandle | undefined => {
-  let best: { readonly handle: BendHandle; readonly away: number } | undefined = undefined;
-  for (const handle of handles) {
-    const { centre } = handle;
-    const away = Math.max(Math.abs(point.x - centre.x), Math.abs(point.y - centre.y));
-    if (away <= reach && (best === undefined || away < best.away)) {
-      best = { handle, away };
-    }
-  }
-  return best?.handle;
+  const inReach = handles
+    .map((handle) => {
+      const { centre } = handle;
+      const away = Math.max(Math.abs(point.x - centre.x), Math.abs(point.y - centre.y));
+      return { handle, away };
+    })
+    .filter(({ away }) => away <= reach);
+  // The sort is stable: on a tie, the first handle in route order wins.
+  return inReach.toSorted((first, second) => first.away - second.away)[0]?.handle;
 };
