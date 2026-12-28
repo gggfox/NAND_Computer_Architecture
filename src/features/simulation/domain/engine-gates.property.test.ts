@@ -42,8 +42,8 @@ const GATES: NetlistSource = {
 const SETTLE_BUDGET = 100;
 const BIG_BUDGET = 2000;
 
-test("a NAND outputs 1 unless both inputs are 1, for any seed", () => {
-  assert(
+test("a NAND outputs 1 unless both inputs are 1, for any seed", async () => {
+  await assert(
     property(gateCase, ({ first, second, seed }) => {
       const engine = createEngine(compile(NAND), seed);
       applyInputs(engine, [first, second], 0);
@@ -54,8 +54,8 @@ test("a NAND outputs 1 unless both inputs are 1, for any seed", () => {
   );
 });
 
-test("NOT, AND, OR and XOR built from NANDs match boolean logic", () => {
-  assert(
+test("NOT, AND, OR and XOR built from NANDs match boolean logic", async () => {
+  await assert(
     property(gateCase, ({ first, second, seed }) => {
       const engine = createEngine(compile(GATES), seed);
       applyInputs(engine, [first, second], 0);
@@ -71,8 +71,8 @@ test("NOT, AND, OR and XOR built from NANDs match boolean logic", () => {
   );
 });
 
-test("an acyclic circuit settles to the reference value for any seed and hold chance", () => {
-  assert(
+test("an acyclic circuit settles to the reference value for any seed and hold chance", async () => {
+  await assert(
     property(settleCase, ({ source, inputs, clock, seed, hold }) => {
       const engine = createEngine(compile(source), seed, { raceHoldProbability: hold });
       applyInputs(engine, inputs, clock);
