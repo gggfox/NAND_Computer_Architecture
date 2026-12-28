@@ -1,4 +1,4 @@
-import { isFocusLost } from "~/shared/focus-return";
+import { afterOverlayCloses, isFocusLost } from "~/shared/focus-return";
 import type { PinId } from "~/shared/ids";
 
 /** Moves focus between the Pins panel's name fields, which register as they mount. */
@@ -13,14 +13,6 @@ export interface NameFocus {
   /** Leaves the name field for its row, which arrow keys then move from. */
   readonly leave: (pinId: PinId) => void;
 }
-
-/** Runs `then` after a closing menu or dialog has unmounted and given focus back to its opener. */
-export const afterOverlayCloses = (then: () => void): void => {
-  // Two frames: the overlay unmounts, then restores focus to its trigger; this comes after.
-  requestAnimationFrame(() => {
-    requestAnimationFrame(then);
-  });
-};
 
 export const createNameFocus = (): NameFocus => {
   const fields = new Map<PinId, HTMLInputElement>();
