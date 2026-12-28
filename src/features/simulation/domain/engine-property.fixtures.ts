@@ -1,5 +1,15 @@
-import { array, constant, constantFrom, double, integer, nat, oneof, record } from "fast-check";
-import type { Arbitrary } from "fast-check";
+import {
+  array,
+  constant,
+  constantFrom,
+  double,
+  integer,
+  interruptAfterTimeLimit,
+  nat,
+  oneof,
+  record,
+} from "fast-check";
+import type { Arbitrary, Parameters } from "fast-check";
 import { expect } from "vitest";
 
 import type { Engine } from "./engine";
@@ -8,8 +18,13 @@ import type { Netlist, NetlistSource, SignalRef } from "./netlist";
 
 type Bit = 0 | 1;
 
+const TIME_LIMIT_MS = 10_000;
 /** Fixed seed, run count and time limit keep CI runs repeatable and cheap (ADR 55). */
-export const RUN_OPTIONS = { numRuns: 150, seed: 20_261_210, interruptAfterTimeLimit: 10_000 };
+export const RUN_OPTIONS = {
+  numRuns: 150,
+  seed: 20_261_210,
+  plugins: [interruptAfterTimeLimit(TIME_LIMIT_MS)],
+} satisfies Parameters<unknown>;
 export const NO_HOLD = { raceHoldProbability: 0 };
 export const MAX_GATES = 8;
 const MAX_INPUTS = 4;

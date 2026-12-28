@@ -122,14 +122,14 @@ describe("parseHexImage size and round trip", () => {
     });
   });
 
-  test("writing words as text and parsing them back gives the same words", () => {
+  test("writing words as text and parsing them back gives the same words", async () => {
     const WIDTH = 16;
     const SIZE = 64;
     const word = record({
       address: integer({ min: 0, max: SIZE - 1 }),
       value: integer({ min: 1, max: 2 ** WIDTH - 1 }),
     });
-    assert(
+    await assert(
       property(
         uniqueArray(word, { selector: (item) => item.address }),
         (image: readonly MemoryWord[]) => {

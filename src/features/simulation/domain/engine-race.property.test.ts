@@ -11,8 +11,8 @@ import {
   runCase,
 } from "./engine-property.fixtures";
 
-test("same netlist, seed and steps give identical outputs and tick counts", () => {
-  assert(
+test("same netlist, seed and steps give identical outputs and tick counts", async () => {
+  await assert(
     property(runCase, ({ source, seed, hold, steps }) => {
       const netlist = compile(source);
       const options = { raceHoldProbability: hold };
@@ -31,8 +31,8 @@ test("same netlist, seed and steps give identical outputs and tick counts", () =
   );
 });
 
-test("with no hold chance, the seed never changes the outcome, even with loops", () => {
-  assert(
+test("with no hold chance, the seed never changes the outcome, even with loops", async () => {
+  await assert(
     property(runCase, ({ source, seed, otherSeed, steps }) => {
       const netlist = compile(source);
       const first = createEngine(netlist, seed, NO_HOLD);
